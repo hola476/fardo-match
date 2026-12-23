@@ -25,7 +25,7 @@ button{cursor:pointer;border:0;background:none}
 input,select,textarea{width:100%;min-height:52px;border-radius:16px;border:2px solid transparent;background:#fff;padding:12px 16px;font-size:16px}
 input:focus,select:focus,textarea:focus{border-color:var(--ink);outline:0}
 label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
-.firma{font-size:13px;text-align:center;opacity:.75;padding:18px 12px 26px}.firma a{color:inherit}
+.firma{font-size:13px;text-align:center;padding:18px 12px 26px}.firma a{color:inherit}.fir{display:inline-flex;align-items:center;gap:8px;opacity:.85}.flogo{height:30px;width:auto;display:inline-block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.15))}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -36,9 +36,30 @@ label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
 .phone[data-ev=pibas]{background:linear-gradient(170deg,#FF8DE1 0%,#FE8A5C 55%,#FE6701 100%)}
 .phone[data-ev=juegos]{background:linear-gradient(170deg,#3EBE57 0%,#2f8f6a 40%,#5B4091 100%);color:var(--cr)}
 .blobs{position:absolute;inset:0;pointer-events:none;z-index:0}
-.blob{position:absolute;width:120px;height:120px;animation:flota 14s ease-in-out infinite;transform:rotate(var(--r,0deg))}
-.blob svg,.e svg,.cas svg,.mini svg,.bemo svg,.di svg,.mazo svg,.hico svg{display:block;width:100%;height:100%}
-@keyframes flota{0%,100%{transform:translate(0,0) rotate(var(--r,0deg))}50%{transform:translate(14px,-22px) rotate(calc(var(--r,0deg) + 12deg))}}
+/* objetos flotantes: deriva + animación propia + parallax por capas */
+.blob{position:absolute;animation:deriva 16s ease-in-out infinite alternate;animation-delay:var(--d,0s);transition:translate .4s ease-out}
+.blob.z1{translate:calc(var(--px,0)*-12px) calc(var(--py,0)*-8px + var(--sy,0)*-.06px)}
+.blob.z2{translate:calc(var(--px,0)*-22px) calc(var(--py,0)*-16px + var(--sy,0)*-.14px)}
+.blob.z3{translate:calc(var(--px,0)*-34px) calc(var(--py,0)*-24px + var(--sy,0)*-.24px)}
+.bi{display:block;width:100%;height:100%;filter:drop-shadow(0 12px 16px rgba(38,23,15,.22))}
+.bi.spin{animation:spin 40s linear infinite}.bi.bob{animation-name:bob;animation-timing-function:ease-in-out;animation-iteration-count:infinite}
+.bi.float{animation-name:flotar;animation-timing-function:ease-in-out;animation-iteration-count:infinite}.bi.jelly{animation-name:jelly;animation-timing-function:ease-in-out;animation-iteration-count:infinite}
+@keyframes deriva{0%{transform:translate(0,0)}50%{transform:translate(12px,-18px)}100%{transform:translate(-10px,12px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes bob{50%{transform:translateY(-14px) rotate(7deg)}}
+@keyframes flotar{25%{transform:translateY(-10px) rotate(-9deg)}75%{transform:translateY(7px) rotate(9deg)}}
+@keyframes jelly{0%,100%{transform:scale(1)}30%{transform:scale(1.14,.88)}60%{transform:scale(.93,1.07)}}
+@keyframes pop2{0%{transform:scale(.4) rotate(-12deg);opacity:0}60%{transform:scale(1.15) rotate(4deg);opacity:1}100%{transform:none}}
+.blob svg,.e svg,.cas svg,.mini svg,.bemo svg,.di svg,.mazo svg,.hico svg,.obj3d{display:block;width:100%;height:100%;object-fit:contain}
+.obj3d{-webkit-user-drag:none;user-select:none}
+/* más vida en la interacción */
+.opt .e{transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.opt:hover .e{transform:rotate(-8deg) scale(1.08)}.opt:active .e{transform:scale(1.2) rotate(6deg)}
+.opt.sel .e{animation:jelly .55s ease-in-out}
+.opt{transition:transform .15s,box-shadow .15s}.opt:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(38,23,15,.18)}
+.cas.ok{animation:pop2 .5s both}
+.qt,.hero{animation:entra .45s both}
+.big .bi{scale:1.7}
 .col{position:relative;z-index:1;width:100%;max-width:480px;margin:0 auto;padding:16px 18px 0;flex:1;display:flex;flex-direction:column}
 .top{display:flex;align-items:center;gap:10px;min-height:44px}
 .logo{font-weight:800;font-size:26px;letter-spacing:-.04em}
@@ -75,7 +96,8 @@ input[type=range]::-moz-range-thumb{width:32px;height:32px;border-radius:50%;bac
 .tramo{text-align:center;font-weight:700;font-size:18px;min-height:28px}
 .nav{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding:10px 0}
 /* carta jugador */
-.player{background:var(--cr);color:var(--ink);border-radius:30px;padding:22px;margin-top:18px;text-align:center;animation:flip .7s both;box-shadow:0 14px 40px rgba(38,23,15,.25);position:relative;overflow:hidden}
+.player{background:var(--cr);color:var(--ink);border-radius:30px;padding:22px;margin-top:18px;text-align:center;animation:flip .7s both,flotac 6s .7s ease-in-out infinite;box-shadow:0 14px 40px rgba(38,23,15,.25);position:relative;overflow:hidden}
+@keyframes flotac{50%{transform:translateY(-6px) rotate(-.6deg)}}
 @keyframes flip{from{transform:perspective(800px) rotateY(90deg)}to{transform:none}}
 .player .ap{font-size:44px;font-weight:800;letter-spacing:-.03em;margin:6px 0 2px}
 .player .mini{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:14px 0 4px}
@@ -95,15 +117,15 @@ input[type=range]::-moz-range-thumb{width:32px;height:32px;border-radius:50%;bac
 .cuenta{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:var(--ink);color:var(--cr);font-size:40vmin;font-weight:800}
 .cuenta span{animation:late .9s both}
 @keyframes late{from{transform:scale(1.8);opacity:0}30%{opacity:1}to{transform:scale(.8);opacity:.2}}
-.eqn{font-size:clamp(64px,22vw,110px);font-weight:800;letter-spacing:-.05em;line-height:.9;margin:22px 0 6px;animation:entra .6s both}
+.eqn{font-size:clamp(64px,22vw,110px);font-weight:800;letter-spacing:-.05em;line-height:.9;margin:22px 0 6px;animation:pop2 .7s both,jelly 3s 1s ease-in-out infinite;transform-origin:left center}
 .miembros{display:grid;gap:8px;margin:14px 0}
-.miem{display:flex;align-items:center;gap:12px;background:var(--cr);color:var(--ink);border-radius:18px;padding:10px 14px;animation:entra .4s both}
+.miem{display:flex;align-items:center;gap:12px;background:var(--cr);color:var(--ink);border-radius:18px;padding:10px 14px;animation:pop2 .5s both}
 .miem .av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:var(--cr);flex:none}
 .miem b{display:block;font-size:18px}.miem small{opacity:.7}
 .porque h3{font-size:22px;margin-bottom:10px}
 .porque ul{margin:0;padding-left:20px}.porque li{margin:6px 0}
 .comun{display:inline-block;margin:12px 0 0;padding:8px 14px;border-radius:14px;background:var(--sa);font-weight:600}
-.hielo{margin:14px 0;background:var(--ink);color:var(--cr);border-radius:28px;padding:22px;position:relative}.hico{position:absolute;right:14px;top:-26px;width:64px;height:64px;transform:rotate(12deg)}
+.hielo{margin:14px 0;background:var(--ink);color:var(--cr);border-radius:28px;padding:22px;position:relative}.hico{position:absolute;right:14px;top:-26px;width:64px;height:64px;animation:bob 4s ease-in-out infinite}
 .di{display:inline-flex;align-items:center;gap:6px}.di svg{width:1.6em;height:1.6em}
 .hielo .q{font-size:24px;font-weight:700;line-height:1.15;margin:8px 0}
 .hielo .q small{display:block;font-size:15px;font-weight:500;opacity:.8;margin-top:6px}
@@ -113,7 +135,7 @@ input[type=range]::-moz-range-thumb{width:32px;height:32px;border-radius:50%;bac
 .err{background:#fff;color:#b00020;border-radius:12px;padding:10px 12px;margin-top:10px;font-weight:600;font-size:14px}
 .escena{background:var(--cr);color:var(--ink);border-radius:28px;padding:22px 20px;margin:18px 0 4px;position:relative;box-shadow:0 10px 30px rgba(38,23,15,.15)}
 .escena h2{font-size:26px;padding-right:64px}.escena p{margin:8px 0 0}.escena .tranqui{font-size:15px;color:var(--mut)}
-.eico{position:absolute;right:14px;top:-22px;width:70px;height:70px;transform:rotate(-10deg)}.eico svg,.tico svg{width:100%;height:100%;display:block}
+.eico{position:absolute;right:14px;top:-22px;width:70px;height:70px;animation:flotar 4s ease-in-out infinite}.eico svg,.tico svg{width:100%;height:100%;display:block}
 .escena-no{text-align:center;font-size:14px;margin:14px 0 0}
 .toco{position:fixed;inset:0;z-index:70;background:rgba(38,23,15,.82);display:grid;place-items:center;padding:20px;animation:entra .35s both}
 .tocoin{background:var(--pu);color:var(--cr);border-radius:32px;padding:28px 22px;max-width:420px;width:100%;text-align:center;position:relative}

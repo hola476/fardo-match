@@ -9,7 +9,9 @@ window.MATCH_CONFIG = {
 
   // ---- Firma M² (completar los links antes de publicar)
   firma: {
-    texto: 'Diseñado y desarrollado por Consultora M²',
+    texto: 'Diseñado y desarrollado por',
+    logo: 'logo-m2.png',            // logo de Consultora M² (reemplaza el nombre)
+    alt: 'Consultora M²',
     links: [
       { t: 'Web', url: '' },        // PENDIENTE
       { t: 'Instagram', url: '' },  // PENDIENTE
@@ -83,7 +85,9 @@ window.MATCH_CONFIG = {
           { id: 'leyendo', t: 'Leyendo a la sombra', ico: 'libro', frase: 'leyendo a la sombra' },
           { id: 'familia', t: 'Organizando a toda la familia', ico: 'gente', frase: 'organizando a toda la familia' },
           { id: 'arbol', t: 'Arriba de un árbol', ico: 'arbol', frase: 'arriba de un árbol' },
-          { id: 'juego', t: 'Inventando un juego', ico: 'dado', frase: 'inventando un juego' } ] },
+          { id: 'juego', t: 'Inventando un juego', ico: 'dado', frase: 'inventando un juego' },
+          { id: 'pelea', t: 'Peleando con mi hermana o hermano', ico: 'rayo', frase: 'peleando con su hermana o hermano' },
+          { id: 'amigas', t: 'Jugando con amigas', ico: 'pelota', frase: 'jugando con amigas' } ] },
         { id: 'pitch', tipo: 'barra', texto: 'Tenés que pitchear en 30 segundos. YA.',
           izq: 'Me tiro de cabeza', der: 'Pido 5 minutos y lo armo', icoIzq: 'surf', icoDer: 'reloj',
           tramos: ['a la carga', 'depende del día', 'primero el plan'], ico: 'megafono' }
@@ -144,18 +148,19 @@ window.MATCH_CONFIG = {
           { id: 'reglamento', t: 'Modo reglamento', ico: 'libro' },
           { id: 'show', t: 'Modo show', ico: 'megafono' },
           { id: 'trampa', t: 'Modo trampa con estilo', ico: 'cartas' },
-          { id: 'rescate', t: 'Modo rescate', ico: 'salvavidas' },
+          { id: 'social', t: 'Modo social', ico: 'gente' },
           { id: 'snacks', t: 'Modo snacks', ico: 'pochoclo' } ] },
         { id: 'ganar', tipo: 'barra', texto: '¿Cuánto te importa ganar?',
           izq: 'Nada, vine a reírme', der: 'Muchísimo, perdón de antemano', icoIzq: 'hamaca', icoDer: 'trofeo',
           tramos: ['modo pícnic', 'modo amistoso', 'modo torneo', 'modo Mundial'], ico: 'rayo' },
         { id: 'poder', texto: 'Tu superpoder en un juego', opciones: [
           { id: 'memoria', t: 'Memoria', ico: 'caracol' },
-          { id: 'faroleo', t: 'Faroleo', ico: 'anteojos' },
           { id: 'velocidad', t: 'Velocidad', ico: 'rayo' },
           { id: 'logica', t: 'Lógica', ico: 'caja' },
           { id: 'carisma', t: 'Carisma', ico: 'sol' },
-          { id: 'suerte', t: 'Suerte', ico: 'trebol' } ] },
+          { id: 'suerte', t: 'Suerte', ico: 'trebol' },
+          { id: 'trampa', t: 'Trampa sin que se den cuenta', ico: 'anteojos' },
+          { id: 'distraer', t: 'Distraer', ico: 'megafono' } ] },
         { id: 'ultima', texto: '¿Cuándo fue la última vez que jugaste algo de mesa?', opciones: [
           { id: 'semana', t: 'Esta semana', ico: 'fuego' },
           { id: 'mes', t: 'Este mes', ico: 'agenda' },

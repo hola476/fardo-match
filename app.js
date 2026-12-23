@@ -49,11 +49,16 @@ function confeti() {
 function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2400); }
 
 const blob = (c, x, y, s, r, d) => `<svg class="blob" style="left:${x};top:${y};width:${s}px;height:${s}px;transform:rotate(${r}deg);animation-delay:${d}s" viewBox="0 0 64 64"><g fill="${c}"><circle cx="33" cy="20" r="13"/><circle cx="20" cy="40" r="14"/><circle cx="44" cy="41" r="13"/><circle cx="32" cy="33" r="11"/></g></svg>`;
-const flota = (n, x, y, s, r, d) => `<span class="blob" style="left:${x};top:${y};width:${s}px;height:${s}px;--r:${r}deg;animation-delay:${d}s">${I(n)}</span>`;
-const blobs = ev => `<div class="blobs" aria-hidden="true">${ev === 'pibas'
-  ? flota('sol', 'calc(100% - 64px)', '26%', 120, -10, 0) + flota('dona', '-58px', '58%', 110, 20, -4) + flota('estrella', 'calc(100% - 52px)', '74%', 86, 25, -8) + flota('flor', '-30px', '88%', 80, 10, -2)
-  : flota('pelota', 'calc(100% - 60px)', '26%', 110, -10, 0) + flota('dado', '-54px', '58%', 96, 20, -4) + flota('sandia', 'calc(100% - 50px)', '74%', 90, 15, -8) + flota('salvavidas', '-32px', '88%', 84, 10, -2)}</div>`;
-const firma = () => `<div class="firma">${esc(C.firma.texto)}${C.firma.links.filter(l => l.url).map(l => ` · <a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.t)}</a>`).join('')}</div>`;
+// Objetos flotantes: los mismos de la app general, con movimiento en capas (deriva + balanceo/giro + parallax)
+const flota = (n, x, y, s, anim, dur, d, z) => `<span class="blob z${z}" style="left:${x};top:${y};width:${s}px;height:${s}px;--d:${d}s"><span class="bi ${anim}" style="animation-duration:${dur}s;animation-delay:${d}s">${I(n)}</span></span>`;
+const FLOTA = {
+  pibas: [['sol', 'calc(100% - 62px)', '13%', 130, 'spin', 40, 0, 1], ['flor', '-50px', '36%', 104, 'bob', 5.6, -1, 2], ['dona', 'calc(100% - 50px)', '56%', 100, 'float', 4.4, -2, 2],
+    ['estrella', '-38px', '76%', 86, 'bob', 6.5, -3, 3], ['plus', 'calc(100% - 38px)', '90%', 70, 'jelly', 5, -2.5, 3], ['onda', '-30px', '97%', 64, 'float', 7, -1.5, 1]],
+  juegos: [['pelota', 'calc(100% - 58px)', '13%', 120, 'float', 4.2, 0, 1], ['salvavidas', '-50px', '36%', 104, 'float', 3.6, -1, 2], ['sandia', 'calc(100% - 56px)', '56%', 110, 'bob', 4.2, -2, 2],
+    ['estrella', '-34px', '76%', 80, 'bob', 6.5, -3, 3], ['plus', 'calc(100% - 36px)', '90%', 66, 'jelly', 5, -2.5, 3], ['esfera', '-26px', '97%', 56, 'float', 6, -1.5, 1]]
+};
+const blobs = ev => `<div class="blobs" aria-hidden="true">${(FLOTA[ev] || []).map(f => flota(...f)).join('')}</div>`;
+const firma = () => `<div class="firma"><span class="fir">${esc(C.firma.texto)} ${C.firma.logo ? `<img src="${esc(C.firma.logo)}" alt="${esc(C.firma.alt)}" class="flogo">` : esc(C.firma.alt)}</span>${C.firma.links.filter(l => l.url).map(l => ` · <a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.t)}</a>`).join('')}</div>`;
 
 /* ---------------- sorteo en vivo ---------------- */
 const SPIN = 4200;
@@ -117,6 +122,14 @@ function soft() { // re-render sin pisar lo que alguien está escribiendo
   if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && a.type !== 'range' && $app.contains(a)) { pending = true; return; }
   if ((ui.screen === 'ingreso' && route().v === 'phone') || held) { pending = true; return; }
   render();
+// Parallax suave de los objetos flotantes (se apaga con "reducir movimiento")
+if (!reduce) {
+  let px = 0, py = 0, sy = 0, raf = 0;
+  const upd = () => { raf = 0; document.documentElement.style.setProperty('--px', px.toFixed(3)); document.documentElement.style.setProperty('--py', py.toFixed(3)); document.documentElement.style.setProperty('--sy', sy.toFixed(1)); };
+  const q = () => { if (!raf) raf = requestAnimationFrame(upd); };
+  addEventListener('pointermove', e => { px = e.clientX / innerWidth - .5; py = e.clientY / innerHeight - .5; q(); }, { passive: true });
+  addEventListener('scroll', () => { sy = scrollY; q(); }, { passive: true });
+}
 }
 document.addEventListener('focusout', () => setTimeout(() => { if (pending) { pending = false; soft(); } }, 50));
 S.subscribe(() => soft());
@@ -211,7 +224,7 @@ function lista(ev, E, st, p) {
     <div class="mini">${icos.map(i => `<span>${I(i)}</span>`).join('')}</div>
     <button class="lnk" data-a="editar">Cambiar respuestas</button></div>
   ${sorteoCard(ev, E, st, p)}
-  <div class="espera"><div class="mazo" aria-hidden="true"><i>${I(ev === 'pibas' ? 'ola' : 'cartas')}</i><i>${I(ev === 'pibas' ? 'sol' : 'dado')}</i><i>${I(ev === 'pibas' ? 'dona' : 'pelota')}</i></div>
+  <div class="espera"><div class="mazo" aria-hidden="true"><i>${I(ev === 'pibas' ? 'flor' : 'esfera')}</i><i>${I(ev === 'pibas' ? 'sol' : 'estrella')}</i><i>${I(ev === 'pibas' ? 'dona' : 'pelota')}</i></div>
     <h2 style="font-size:26px">${esc(E.textos.espera)}</h2>
     <p style="margin:12px 0 2px"><span class="cont">${list}</span> de ${n} cartas listas</p>
     <div style="max-width:340px;margin:14px auto 0;text-align:left"><div class="dlab"><span class="di">${I(E.dial.a.ico)} ${d.pctParecida} %</span><span class="di">${d.pctDistinta} % ${I(E.dial.b.ico)}</span></div>
@@ -228,7 +241,7 @@ function reveal(ev, E, st, p) {
   <div class="eqn">Equipo ${eq.n}</div>
   <div class="miembros">${mem.map((m, i) => `<div class="miem" style="animation-delay:${.2 + i * .12}s"><span class="av" style="background:${COLS[i % COLS.length]}">${esc((m.apodo || '?').charAt(0).toUpperCase())}</span><span><b>${esc(m.apodo)}${m.id === p.id ? ' (vos)' : ''}</b><small>${esc(m.nombre)} ${esc(m.apellido)}</small></span></div>`).join('')}</div>
   <div class="card porque"><h3>${esc(E.textos.porQue)}</h3><ul>${(eq.lineas || []).map(l => `<li>${esc(l)}</li>`).join('')}</ul>${eq.comun ? `<span class="comun">✦ ${esc(eq.comun)}</span>` : ''}</div>
-  <div class="hielo"><span class="hico">${I(ev === 'pibas' ? 'limonada' : 'pochoclo')}</span><span class="tag" style="background:var(--or)">Para romper el hielo</span>
+  <div class="hielo"><span class="hico">${I(ev === 'pibas' ? 'palito' : 'pochoclo')}</span><span class="tag" style="background:var(--or)">Para romper el hielo</span>
     <p class="q">${esc(q)}${sub ? `<small>${esc(sub)}</small>` : ''}</p>
     <div class="acc"><button class="btn sm" data-a="otraQ">Otra pregunta 🎲</button><button class="btn sm alt" style="color:var(--cr)" data-a="todas">${ui.todas ? 'Ocultar' : 'Ver todas'}</button></div>
     ${ui.todas ? `<ol>${H.map(h => `<li>${esc(h.split('|')[0])}</li>`).join('')}</ol>` : ''}
@@ -583,4 +596,12 @@ document.addEventListener('submit', e => {
 });
 
 render();
+// Parallax suave de los objetos flotantes (se apaga con "reducir movimiento")
+if (!reduce) {
+  let px = 0, py = 0, sy = 0, raf = 0;
+  const upd = () => { raf = 0; document.documentElement.style.setProperty('--px', px.toFixed(3)); document.documentElement.style.setProperty('--py', py.toFixed(3)); document.documentElement.style.setProperty('--sy', sy.toFixed(1)); };
+  const q = () => { if (!raf) raf = requestAnimationFrame(upd); };
+  addEventListener('pointermove', e => { px = e.clientX / innerWidth - .5; py = e.clientY / innerHeight - .5; q(); }, { passive: true });
+  addEventListener('scroll', () => { sy = scrollY; q(); }, { passive: true });
+}
 }

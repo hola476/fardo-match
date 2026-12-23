@@ -85,9 +85,16 @@
     consola: () => [['p', 'pu', 'M14 20 C6 20 4 30 4 40 C4 50 10 54 16 50 L22 44 L42 44 L48 50 C54 54 60 50 60 40 C60 30 58 20 50 20Z'], ['r', 'cr', 14, 28, 12, 4, 2], ['r', 'cr', 18, 24, 4, 12, 2], ['c', 'pk', 44, 27, 3.5], ['c', 'tq', 50, 33, 3.5], ['h', 0, 16, 26, 4, 2]],
     plaza: () => [['s', 'bw', 'M10 58 L20 8 L30 58 M34 58 L44 8 L54 58', 4], ['s', 'bw', 'M18 8 L46 8', 4], ['r', 'or', 24, 36, 16, 6, 3], ['s', 'pu', 'M26 10 L26 36 M38 10 L38 36', 2], ['h', 0, 28, 37, 4, 1.5]]
   };
+  // Objetos 3D reales de la marca (los mismos de la app general de Fardo, carpeta obj/)
+  const REAL = { sol: 'sol', estrella: 'estrella', pelota: 'pelota', salvavidas: 'salvavidas', sandia: 'sandia', anteojos: 'anteojos',
+    dona: 'dona', flor: 'flor', globo: 'globo', burbuja: 'burbuja', flecha: 'flecha', helado: 'palito', palito: 'palito', esfera: 'esfera', onda: 'onda', plus: 'plus' };
   window.SummerIcons = {
     names: Object.keys(LIB),
-    has: n => !!LIB[n],
-    svg(n, size) { const f = LIB[n]; if (!f) return null; const s = build(f()); return size ? s.replace('<svg ', `<svg width="${size}" height="${size}" `) : s; }
+    real: REAL,
+    has: n => !!(REAL[n] || LIB[n]),
+    svg(n, size) {
+      if (REAL[n]) return `<img class="obj3d" src="obj/${REAL[n]}.webp" alt="" draggable="false"${size ? ` width="${size}" height="${size}"` : ''}>`;
+      const f = LIB[n]; if (!f) return null; const s = build(f()); return size ? s.replace('<svg ', `<svg width="${size}" height="${size}" `) : s;
+    }
   };
 })();
