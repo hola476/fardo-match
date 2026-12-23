@@ -245,7 +245,7 @@ function reveal(ev, E, st, p) {
   return `<p class="qn" style="margin-top:18px">${esc(p.apodo)}, tu equipo es el</p>
   <div class="eqn">Equipo ${eq.n}</div>
   <div class="miembros">${mem.map((m, i) => `<div class="miem" style="animation-delay:${.2 + i * .12}s"><span class="av" style="background:${COLS[i % COLS.length]}">${esc((m.apodo || '?').charAt(0).toUpperCase())}</span><span><b>${esc(m.apodo)}${m.id === p.id ? ' (vos)' : ''}</b><small>${esc(m.nombre)} ${esc(m.apellido)}</small></span></div>`).join('')}</div>
-  <div class="card porque"><h3>${esc(E.textos.porQue)}</h3><ul>${(eq.lineas || []).map(l => `<li>${esc(l)}</li>`).join('')}</ul>${eq.comun ? `<span class="comun">✦ ${esc(eq.comun)}</span>` : ''}</div>
+  <div class="card porque"><h3>${esc(E.textos.porQue)}</h3><p class="pq">${esc((eq.lineas || []).join(' '))}</p>${eq.comun ? `<span class="comun">✦ ${esc(eq.comun)}</span>` : ''}</div>
   <div class="hielo"><span class="hico">${I(ev === 'pibas' ? 'palito' : 'pochoclo')}</span><span class="tag" style="background:var(--or)">Para romper el hielo</span>
     <p class="q">${esc(q)}${sub ? `<small>${esc(sub)}</small>` : ''}</p>
     <div class="acc"><button class="btn sm" data-a="otraQ">Otra pregunta 🎲</button><button class="btn sm alt" style="color:var(--cr)" data-a="todas">${ui.todas ? 'Ocultar' : 'Ver todas'}</button></div>
@@ -361,7 +361,7 @@ function sorteoBox(ev, E, st) {
       ${!esta && p.escenarioLinea ? `<em>"${esc(p.escenarioLinea)}"</em>` : ''}</span>
       ${esta ? '' : x.estado === 'confirmada' ? '<span class="chip gr">✓ Llegó</span>' : `<span class="chip or">Esperando que se acerque</span><div class="row"><button class="btn sm" data-a="slotOk" data-id="${x.id}">Llegó ✓</button><button class="btn sm alt" data-a="slotNo" data-id="${x.id}">No está · sortear otra</button></div>`}</div>`;
   };
-  return `<div class="box sorteo"><div class="row" style="justify-content:space-between"><h2>Sorteo en vivo · al escenario con ${esc(T.con)}</h2>
+  return `<div class="box sorteo"><div class="row" style="justify-content:space-between"><h2>Sorteo en vivo</h2>
     <label class="sw"><input type="checkbox" data-c="enPantalla" ${s.enPantalla ? 'checked' : ''}> Mostrar en la pantalla grande</label></div>
     <div class="row" style="margin-bottom:12px"><span class="chip pk">${si} en el sorteo</span><span class="chip">${no} dijeron que no</span><span class="chip">${nada} todavía no eligieron</span><span class="chip">${pool.length} quedan en el bolillero</span></div>
     <div class="reelw"><div id="reel" class="reel">${s.giro ? '' : '¿Quién será?'}</div><p class="frase2">${esc(T.frase)}</p></div>
@@ -395,7 +395,7 @@ function equiposBox(ev, E, st) {
         <select aria-label="Mover a ${esc(m.apodo)}" data-c="mover" data-id="${m.id}">${opts(e.n)}</select></div>`).join('') || '<p style="color:var(--mut)">Vacío</p>'}
       ${av.map(a => `<span class="av2">⚠ ${esc(a)}</span>`).join('')}
       <label for="cm${e.n}">Lo que tienen en común</label><input id="cm${e.n}" value="${esc(e.comun || '')}" data-c="comun" data-n="${e.n}">
-      <label for="tx${e.n}">Por qué se juntaron (una línea por idea)</label><textarea id="tx${e.n}" data-c="lineas" data-n="${e.n}">${esc((e.lineas || []).join('\n'))}</textarea>
+      <label for="tx${e.n}">Por qué se juntaron</label><textarea id="tx${e.n}" data-c="lineas" data-n="${e.n}">${esc((e.lineas || []).join('\n'))}</textarea>
       <div class="row" style="margin-top:8px;justify-content:space-between"><span style="font-size:13px;color:var(--mut)">Rompehielos n.º ${(e.hielo || 0) + 1}</span><button class="lnk" data-a="recalc" data-n="${e.n}">Recalcular texto</button></div></div>`;
   }).join('')}</div></div>`;
 }

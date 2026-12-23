@@ -15,7 +15,7 @@ window.MATCH_CONFIG = {
     links: [
       { t: 'Web', url: '' },        // PENDIENTE
       { t: 'Instagram', url: '' },  // PENDIENTE
-      { t: 'LinkedIn', url: '' }    // PENDIENTE
+      { t: 'LinkedIn', url: 'https://www.linkedin.com/company/consultoram2' }
     ]
   },
 
@@ -84,7 +84,6 @@ window.MATCH_CONFIG = {
           { id: 'castillos', t: 'Haciendo castillos de arena', ico: 'castillo', frase: 'haciendo castillos de arena' },
           { id: 'puerta', t: 'Vendiendo algo en la puerta de casa', ico: 'limonada', frase: 'vendiendo algo en la puerta de casa' },
           { id: 'leyendo', t: 'Leyendo a la sombra', ico: 'libro', frase: 'leyendo a la sombra' },
-          { id: 'familia', t: 'Organizando a toda la familia', ico: 'gente', frase: 'organizando a toda la familia' },
           { id: 'arbol', t: 'Arriba de un árbol', ico: 'arbol', frase: 'arriba de un árbol' },
           { id: 'juego', t: 'Inventando un juego', ico: 'dado', frase: 'inventando un juego' },
           { id: 'pelea', t: 'Peleando con mi hermana o hermano', ico: 'rayo', frase: 'peleando con su hermana o hermano' },
@@ -116,7 +115,7 @@ window.MATCH_CONFIG = {
         titulo: '¿Te subís al escenario?',
         texto: 'Vamos a sortear 3 pibas para que cuenten su proyecto o su idea durante 5 minutos con Malena.',
         tranqui: 'Es opcional: si no te sumás, está todo re bien.',
-        lineaLabel: 'En una línea, ¿de qué va tu proyecto? (opcional, solo lo ve Malena)',
+        lineaLabel: 'En una línea, ¿de qué va tu proyecto?',
         frase: 'La que toca, toca. ¡La suerte es loca!'
       },
       textos: {

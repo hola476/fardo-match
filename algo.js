@@ -196,14 +196,36 @@
 
     // 3. Infancia: solo si coinciden 3 o más
     const [iv, ic] = top('infancia');
-    if (ic >= 3) {
+    if (ic >= 3 && (preguntas.infancia.opciones || []).some(o => o.id === iv)) {
       const o = (preguntas.infancia.opciones || []).find(o => o.id === iv);
       L.push((ic === n ? (fem ? 'Y todas' : 'Y todo el equipo') : 'Y ' + ic + ' de ' + n) + (fem ? ' a los 8 estaban ' : ' en su infancia estaban ') + o.frase + '.');
       if (!comun) comun = (fem ? 'A los 8, ' : 'En la infancia, ') + o.frase;
     }
     if (!comun) comun = fem ? 'Ganas de conocerse' : 'Ganas de jugar';
-    if (!L.length) L.push(fem ? 'El algoritmo vio buena química: dense una oportunidad.' : 'El algoritmo vio buena química: a jugar.');
-    return { comun, lineas: L };
+    // Texto final: un solo párrafo corto con hilo (propósito → cruce → gancho → cierre)
+    let base;
+    if (dial.total && ganador && rc >= 2) base = fem ? (rc === n ? 'Todas surfean' : rc + ' de ' + n + ' surfean') + ' la misma ola (' + lab(rubro, rv) + ')' : (rc === n ? 'Todo el equipo se dedica' : rc + ' de ' + n + ' se dedican') + ' a lo mismo (' + lab(rubro, rv).toLowerCase() + ')';
+    else if (dist >= 3) base = fem ? 'Vienen de ' + dist + ' playas distintas' : 'Vienen de ' + dist + ' mundos distintos';
+    else base = fem ? 'Las juntó el algoritmo' : 'Los juntó el algoritmo';
+    const txt = base + (cruce ? (fem ? ', y lo que una vino a buscar, otra lo trae.' : ', y alguien busca justo lo que otra persona del equipo tiene.') : '.');
+    const infO = ic >= 3 && ((preguntas.infancia || {}).opciones || []).find(o => o.id === iv);
+    let gancho = '';
+    if (fem) {
+      const [vv, vc] = top('vueltas');
+      const pv = team.map(p => (p.resp || {}).pitch).filter(v => v != null);
+      if (vc >= 3) gancho = 'Además, a ' + (vc === n ? 'todas' : vc + ' de ' + n) + ' les da vueltas lo mismo: ' + lab('vueltas', vv).toLowerCase() + '.';
+      else if (infO) gancho = 'Y ' + (ic === n ? 'todas' : ic + ' de ' + n) + ' a los 8 estaban ' + infO.frase + '.';
+      else if (pv.some(v => v < 40) && pv.some(v => v > 60)) gancho = 'Hay quien se tira de cabeza y quien arma el plan.';
+    } else {
+      const gv = team.map(p => (p.resp || {}).ganar).filter(v => v != null);
+      if (gv.length > 1 && Math.max(...gv) - Math.min(...gv) <= 35) {
+        const avg = gv.reduce((a, b) => a + b, 0) / gv.length, q = preguntas.ganar;
+        gancho = 'Encima compiten con las mismas ganas: ' + q.tramos[Math.min(q.tramos.length - 1, Math.floor(avg / (100 / q.tramos.length)))] + '.';
+      } else if (infO) gancho = 'Y ' + (ic === n ? 'todo el equipo' : ic + ' de ' + n) + ' en su infancia estaba ' + infO.frase + '.';
+      else if (Object.keys(cnt('modo')).length >= 3) gancho = 'Cada quien juega en su modo, y eso suma.';
+    }
+    const cierre = cruce ? (fem ? 'Descúbranlo conversando.' : 'Encuéntrenlo jugando.') : (fem ? 'Dense una oportunidad.' : 'A jugar.');
+    return { comun, lineas: [[txt, gancho, cierre].filter(Boolean).join(' ')] };
   }
 
   const api = { armar, puntaje, feedback, avisos, dialInfo, tamanos, norm, CRUCES };
