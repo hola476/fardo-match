@@ -33,7 +33,8 @@ window.MATCH_CONFIG = {
       bajada: 'Respondé un par de preguntas y te armamos equipo con pibas que valen la pena.',
       proyectoLabel: '¿En qué proyecto o empresa estás? (opcional)',
       dial: {
-        texto: 'Hoy queremos que conozcas pibas…',
+        intro: 'Hoy armamos equipos de 4 pibas para conocerse en serio. Primero se vota cómo armarlos; después respondés unas preguntas cortitas y te juntamos con pibas que hagan match.',
+        texto: 'Hoy querés conocer pibas…',
         a: { id: 'parecida', t: 'que surfean tu misma ola', ico: 'ola' },
         b: { id: 'distinta', t: 'que vienen de otra playa', ico: 'palmera' },
         nota: 'Se vota entre todas. El resultado ajusta el armado de los equipos.'
@@ -137,6 +138,7 @@ window.MATCH_CONFIG = {
       bajada: 'Contestá unas preguntas y te barajamos con las personas justas para jugar.',
       proyectoLabel: '¿Dónde trabajás o qué proyecto tenés? (opcional)',
       dial: {
+        intro: 'Hoy armamos equipos de 4 personas para jugar. Primero se vota cómo armarlos; después respondés unas preguntas cortitas y te barajamos con gente que haga match.',
         texto: 'Hoy querés jugar con gente…',
         a: { id: 'parecida', t: 'parecida a vos', ico: 'gente' },
         b: { id: 'distinta', t: 'bien distinta a vos', ico: 'pelota' },

@@ -58,7 +58,12 @@ const FLOTA = {
     ['estrella', '-34px', '76%', 80, 'bob', 6.5, -3, 3], ['plus', 'calc(100% - 36px)', '90%', 66, 'jelly', 5, -2.5, 3], ['esfera', '-26px', '97%', 56, 'float', 6, -1.5, 1]]
 };
 const blobs = ev => `<div class="blobs" aria-hidden="true">${(FLOTA[ev] || []).map(f => flota(...f)).join('')}</div>`;
-const firma = () => `<div class="firma"><span class="fir">${esc(C.firma.texto)} ${C.firma.logo ? `<img src="${esc(C.firma.logo)}" alt="${esc(C.firma.alt)}" class="flogo">` : esc(C.firma.alt)}</span>${C.firma.links.filter(l => l.url).map(l => ` · <a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.t)}</a>`).join('')}</div>`;
+const firma = () => {
+  const F = C.firma, li = F.links.find(l => /linkedin/i.test(l.t) && l.url);
+  const logo = F.logo ? `<img src="${esc(F.logo)}" alt="${esc(F.alt)}" class="flogo">` : esc(F.alt);
+  const marca = li ? `<a class="flink" href="${esc(li.url)}" target="_blank" rel="noopener" aria-label="${esc(F.alt)} en LinkedIn">${logo}</a>` : logo;
+  return `<div class="firma"><span class="fir">${esc(F.texto)} ${marca}</span>${F.links.filter(l => l.url && l !== li).map(l => ` · <a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.t)}</a>`).join('')}</div>`;
+};
 
 /* ---------------- sorteo en vivo ---------------- */
 const SPIN = 4200;
@@ -175,7 +180,7 @@ function ingreso(E) {
 
 function dial(E, p) {
   const D = E.dial;
-  return `<p class="qn" style="margin-top:22px">Antes de arrancar, se vota</p><h1 class="qt">${esc(D.texto)}</h1>
+  return `${D.intro ? `<p class="baj" style="margin:22px 0 18px">${esc(D.intro)}</p>` : ''}<p class="qn" style="margin-top:${D.intro ? 0 : 22}px">Antes de arrancar, elegí qué te gustaría</p><h1 class="qt">${esc(D.texto)}</h1>
   <div class="dial2">${[D.a, D.b].map((o, i) => `<button class="opt ${p.voto === o.id ? 'sel' : ''}" style="animation-delay:${i * .08}s" data-a="votar" data-v="${o.id}"><span class="e">${I(o.ico)}</span>${esc(o.t)}</button>`).join('')}</div>
   <p class="qnota">${esc(D.nota)}</p>`;
 }
