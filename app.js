@@ -297,8 +297,8 @@ function sorteoCard(ev, E, st, p) {
   if (mine && mine.estado === 'sorteada' && !girando(s)) return head('¡Te tocó!', `<p>Acercate a ${esc(T.con)}: en un ratito contás tu proyecto.</p><div class="row" style="margin-top:12px"><button class="btn" data-a="voy">¡Voy!</button><button class="btn alt" data-a="paso">Hoy paso</button></div>`);
   if (mine && mine.estado === 'paso') return head('Pasaste esta vez', `<p>Todo bien. ¡Gracias por haberte sumado!</p>`);
   if (!libres && !girando(s)) return p.escenario === 'si' ? head('Ya salieron las ' + T.cupos + ' pibas', `<p>Esta vez no te tocó. ¡Gracias por animarte!</p>`) : '';
-  if (p.escenario === 'si') return head('Estás en el sorteo', `<p>Si te toca, te avisamos acá mismo.</p>
-    <label for="eLin">${esc(T.lineaLabel)}</label><input id="eLin" maxlength="90" value="${esc(p.escenarioLinea || '')}" data-c="linea" placeholder="Ej.: una app para…">
+  if (p.escenario === 'si') return head('Estás en el sorteo', `<p>${esc(T.texto)}</p><p>Si te toca, te avisamos acá mismo.</p>
+    <label for="eLin">${esc(T.lineaLabel)}</label><input id="eLin" maxlength="120" value="${esc(p.escenarioLinea || '')}" data-c="linea" placeholder="Ej.: Brisa, una app para…">
     <button class="lnk" style="margin-top:6px" data-a="escena" data-v="no">Bajarme del sorteo</button>`);
   if (p.escenario === 'no') return `<p class="escena-no">Elegiste no sumarte al sorteo del escenario. <button class="lnk" data-a="escena" data-v="si">Sumarme</button></p>`;
   return head(esc(T.titulo), `<p>${esc(T.texto)}</p><p class="tranqui">${esc(T.tranqui)}</p>
