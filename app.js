@@ -121,6 +121,8 @@ function render() {
   else $app.innerHTML = hub();
   $app.insertAdjacentHTML('beforeend', demobar(r));
   document.body.classList.toggle('demo-on', S.modo === 'demo' && r.v !== 'hub');
+  { const fav = document.querySelector('link[rel="icon"]'), fh = r.v === 'hub' ? 'favicon.svg' : 'favicon-' + r.ev + '.svg';
+    if (fav && fav.getAttribute('href') !== fh) fav.setAttribute('href', fh); }
   document.title = r.v === 'hub' ? 'Match · Fardo en Punta Tech' : C.eventos[r.ev].nombre + (r.v === 'panel' ? ' · Panel' : r.v === 'big' ? ' · Pantalla' : '') + ' · Match Fardo';
   afterPhone(r);
   if (r.ev) { S.watch(r.ev); wakeAfterSpin(S.get(r.ev)); }
