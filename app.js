@@ -14,7 +14,9 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ss = { get: k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) {} }, del: k => { try { sessionStorage.removeItem(k); } catch (e) {} } };
 const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
 // En demo cada pestaña es una persona distinta (sessionStorage); con base real, el celular recuerda (localStorage).
-const tok = S.modo === 'demo' ? ss : ls;
+const SITIO = window.MATCH_SITIO || null;   // en la web real cada evento tiene su propio sitio
+const REAL = S.modo === 'supabase';
+const urlDe = (ev, v) => SITIO && SITIO.urls ? new URL(SITIO.urls[v], location.href).href : location.href.split('#')[0] + '#' + (v === 'phone' ? ev : v === 'panel' ? 'panel-' + ev : 'pantalla-' + ev);
 const I = (n, s) => (window.SummerIcons && SummerIcons.svg(n, s)) || esc(n || '');
 const COLS = ['#FE6701', '#5B4091', '#3EBE57', '#56C1CC', '#FF8DE1', '#26170F'];
 
@@ -100,13 +102,14 @@ function runReel(ev, conSonido) {
 
 /* ---------------- rutas ---------------- */
 function route() {
+  if (SITIO) return { v: SITIO.vista, ev: SITIO.ev };
   const h = (location.hash || '').slice(1);
   if (EVS.includes(h)) return { v: 'phone', ev: h };
   let m = h.match(/^pantalla-(\w+)$/); if (m && EVS.includes(m[1])) return { v: 'big', ev: m[1] };
   m = h.match(/^panel(?:-(\w+))?$/); if (m) return { v: 'panel', ev: EVS.includes(m[1]) ? m[1] : 'pibas' };
   return { v: 'hub' };
 }
-const demobar = r => S.modo !== 'demo' || r.v === 'hub' ? '' : `<nav class="demobar" aria-label="Vistas de la demo"><a href="#">Demo</a><a href="#${r.ev}" class="${r.v === 'phone' ? 'on' : ''}">Celular</a><a href="#panel-${r.ev}" class="${r.v === 'panel' ? 'on' : ''}">Panel</a><a href="#pantalla-${r.ev}" class="${r.v === 'big' ? 'on' : ''}">Pantalla</a></nav>`;
+const demobar = r => S.modo !== 'demo' || SITIO || r.v === 'hub' ? '' : `<nav class="demobar" aria-label="Vistas de la demo"><a href="#">Demo</a><a href="#${r.ev}" class="${r.v === 'phone' ? 'on' : ''}">Celular</a><a href="#panel-${r.ev}" class="${r.v === 'panel' ? 'on' : ''}">Panel</a><a href="#pantalla-${r.ev}" class="${r.v === 'big' ? 'on' : ''}">Pantalla</a></nav>`;
 
 let held = false, pending = false;
 function render() {
@@ -120,12 +123,13 @@ function render() {
   document.body.classList.toggle('demo-on', S.modo === 'demo' && r.v !== 'hub');
   document.title = r.v === 'hub' ? 'Match · Fardo en Punta Tech' : C.eventos[r.ev].nombre + (r.v === 'panel' ? ' · Panel' : r.v === 'big' ? ' · Pantalla' : '') + ' · Match Fardo';
   afterPhone(r);
-  if (r.ev) wakeAfterSpin(S.get(r.ev));
+  if (r.ev) { S.watch(r.ev); wakeAfterSpin(S.get(r.ev)); }
+  if (S.error) $app.insertAdjacentHTML('beforeend', `<div class="neterr" role="status">${esc(S.error)}</div>`);
 }
 function soft() { // re-render sin pisar lo que alguien está escribiendo
   const a = document.activeElement;
   if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && a.type !== 'range' && $app.contains(a)) { pending = true; return; }
-  if ((ui.screen === 'ingreso' && route().v === 'phone') || held) { pending = true; return; }
+  if ((ui.screen === 'ingreso' && route().v === 'phone' && [...document.querySelectorAll('#fIng input')].some(i => i.value)) || held) { pending = true; return; }
   render();
 // Parallax suave de los objetos flotantes (se apaga con "reducir movimiento")
 if (!reduce) {
@@ -146,12 +150,13 @@ addEventListener('hashchange', () => { ui = fresh(); render(); scrollTo(0, 0); }
 const fresh = () => ({ screen: '', qi: null, editando: false, cambiarVoto: false, hieloOff: 0, todas: false, err: '' });
 let ui = fresh();
 const meKey = ev => 'fm_tok_' + ev;
-const me = ev => { const id = tok.get(meKey(ev)); return id ? S.persona(ev, id) : null; };
+const me = ev => S.yo(ev);
 
 function phone(ev) {
   const E = C.eventos[ev], st = S.get(ev), p = me(ev);
   let body;
-  if (!p) { ui.screen = 'ingreso'; body = ingreso(E); }
+  if (!p && REAL && !S.listo(ev)) { ui.screen = 'carga'; body = `<div class="cargando"><div class="mazo" aria-hidden="true"><i>${I('sol')}</i><i>${I('dona')}</i><i>${I('estrella')}</i></div><p>Cargando…</p></div>`; }
+  else if (!p) { ui.screen = 'ingreso'; body = ingreso(E); }
   else if (st.estado === 'revelado' && !ui.editando) { ui.screen = 'reveal'; body = p.equipo ? reveal(ev, E, st, p) : `<h1 class="hero">Hola, ${esc(p.apodo)}</h1><div class="card"><p style="margin:0;font-size:18px">${esc(E.textos.sinEquipo)}</p></div>`; }
   else if (!p.voto || ui.cambiarVoto) { ui.screen = 'dial'; body = dial(E, p); }
   else if (!p.completo || ui.editando) { ui.screen = 'carta'; body = carta(E, p); }
@@ -261,7 +266,9 @@ function afterPhone(r) {
     const g = id => document.getElementById(id).value.trim();
     const d = { nombre: g('iNom'), apellido: g('iApe'), apodo: g('iApo'), mail: g('iMail'), proyecto: g('iPro') };
     if (!d.nombre || !d.apellido) { ui.err = 'Necesitamos tu nombre y tu apellido.'; ui.screen = ''; render(); return; }
-    ui.err = ''; const p = S.ingresar(r.ev, d); tok.set(meKey(r.ev), p.id); ui = fresh(); sTap(0); render(); scrollTo(0, 0);
+    ui.err = ''; const btn = f.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'Entrando…';
+    S.ingresarYo(r.ev, d).then(() => { ui = fresh(); sTap(0); render(); scrollTo(0, 0); })
+      .catch(() => { btn.disabled = false; btn.textContent = 'Entrar'; ui.err = 'No pudimos conectarte. Revisá la señal y probá de nuevo.'; ui.screen = ''; render(); });
   });
   // cuenta regresiva de la revelación (una vez por revelación)
   const st = S.get(r.ev), p = me(r.ev);
@@ -312,21 +319,32 @@ function avisoTeToco(ev, E, st, p) {
 /* ============================================================
    PANEL
    ============================================================ */
-let pui = { filtro: 'todas', q: '', confirm: '' };
+let pui = { filtro: 'todas', q: '', confirm: '', open: {} };
+document.addEventListener('toggle', e => { const d = e.target; if (d.dataset && d.dataset.k) pui.open[d.dataset.k] = d.open; }, true);
 const elegible = p => (p.completo && !p.excluir) || p.incluirIgual;
 
+function candado(ev) {
+  const E = C.eventos[ev];
+  return `<div class="panel" data-ev="${ev}"><header class="ph"><div class="in"><div><span class="phk">Panel de control</span><h1>${esc(E.nombre)}</h1></div></div></header>
+  <div class="pw"><form class="box lock" id="fLock" novalidate><h2>Entrá con el código del panel</h2>
+    <p style="margin:0 0 6px;color:var(--mut)">Es el código de ${esc(E.nombre)}. Si no lo tenés, pedíselo a ${esc(C.operan)}.</p>
+    <label for="lCod">Código</label><input id="lCod" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${ev === 'pibas' ? 'PIBAS-…' : 'JUEGOS-…'}">
+    ${pui.lockErr ? `<div class="err">${esc(pui.lockErr)}</div>` : ''}
+    <button class="btn" style="margin-top:14px" type="submit">Entrar al panel</button></form>${firma()}</div></div>`;
+}
 function panel(ev) {
+  if (REAL && !S.esAdmin(ev)) return candado(ev);
   const E = C.eventos[ev], st = S.get(ev), P = st.personas, d = A.dialInfo(P);
   const listas = P.filter(p => p.completo).length, eleg = P.filter(elegible).length;
   const estadoChip = { abierto: '<span class="chip gr">● Ingreso abierto</span>', cerrado: '<span class="chip or">● Equipos armados · sin revelar</span>', revelado: '<span class="chip pu">● Revelado</span>' }[st.estado];
   const max = C.tamanoEquipo;
   const sizes = A.tamanos(eleg, max);
-  return `<div class="panel"><header class="ph"><div class="in"><h1>Panel · Match</h1>
-    <div class="tabs" role="tablist">${EVS.map(e => `<button role="tab" class="${e === ev ? 'on' : ''}" data-a="go" data-h="panel-${e}">${esc(C.eventos[e].nombre)}</button>`).join('')}</div>
-    <span class="sp" style="flex:1"></span>${S.modo === 'demo' ? '<span class="chip" style="background:var(--cr);color:var(--ink)">Modo demo · datos ficticios</span>' : ''}</div></header>
+  return `<div class="panel" data-ev="${ev}"><header class="ph"><div class="in"><div><span class="phk">Panel de control</span><h1>${esc(E.nombre)}</h1></div>
+    ${SITIO ? '' : `<div class="tabs" role="tablist">${EVS.map(e => `<button role="tab" class="${e === ev ? 'on' : ''}" data-a="go" data-h="panel-${e}">${esc(C.eventos[e].nombre)}</button>`).join('')}</div>`}
+    <span class="sp" style="flex:1"></span>${S.modo === 'demo' ? '<span class="chip" style="background:var(--cr);color:var(--ink)">Modo demo · datos ficticios</span>' : `<button class="btn sm alt" style="color:#fff" data-a="salirAdmin">Salir del panel</button>`}</div></header>
   <div class="pw">
     <div class="row" style="justify-content:space-between"><div class="row">${estadoChip}<span class="chip">${esc(E.sub)}</span></div>
-      <div class="row"><a class="btn sm alt" href="#${ev}">Abrir celular</a><a class="btn sm alt" href="#pantalla-${ev}">Abrir pantalla</a></div></div>
+      <div class="row"><a class="btn sm alt" href="${esc(urlDe(ev, 'phone'))}" target="${SITIO ? '_blank' : '_self'}" rel="noopener">Abrir celular</a><a class="btn sm alt" href="${esc(urlDe(ev, 'pantalla'))}" target="${SITIO ? '_blank' : '_self'}" rel="noopener">Abrir pantalla grande</a></div></div>
     <div class="kpis">
       <div class="kpi"><b>${P.length}</b><span>entraron a la app</span></div>
       <div class="kpi"><b>${P.filter(p => p.voto).length}</b><span>votaron el dial</span></div>
@@ -343,10 +361,14 @@ function panel(ev) {
     ${acciones(ev, st, eleg)}
     ${st.equipos.length ? equiposBox(ev, E, st) : ''}
     ${personasBox(ev, E, st)}
-    ${S.modo === 'demo' ? `<div class="box"><h2>Herramientas de la demo</h2><div class="row">
-      <button class="btn sm" data-a="fake" data-n="8" data-c2="1">Sumar 8 personas ficticias con carta</button>
+    <div class="box"><h2>Base de Luma</h2>
+      <p style="margin:0 0 10px;color:var(--mut)">${st.luma.length ? `Hay <b>${st.luma.length}</b> personas cargadas de Luma: el ingreso las reconoce por mail o por nombre y apellido.` : 'Todavía no cargaste la base de Luma. Sin ella la app funciona igual: quien entra se suma solo.'}</p>
+      <label class="btn sm alt" style="cursor:pointer">Cargar CSV exportado de Luma<input type="file" accept=".csv,text/csv" data-c="luma" hidden></label></div>
+    <details class="box" data-k="tools" ${pui.open.tools ? 'open' : ''}><summary style="cursor:pointer;font-weight:700;font-size:20px;min-height:44px;display:flex;align-items:center">Herramientas de prueba</summary>
+      <p style="color:var(--mut);margin:6px 0 10px">${REAL ? 'Ojo: esto escribe en la base real. Usalo para ensayar y después reiniciá el evento antes de abrirlo al público.' : 'Datos ficticios para recorrer la demo.'}</p><div class="row">
+      <button class="btn sm" data-a="fake" data-n="8" data-c2="1">Sumar 8 personas de prueba con carta</button>
       <button class="btn sm alt" data-a="fake" data-n="2" data-c2="0">Sumar 2 sin terminar</button>
-      <button class="btn sm alt ${pui.confirm === 'reset' ? 'danger' : ''}" data-a="reset">${pui.confirm === 'reset' ? 'Tocá de nuevo para borrar todo' : 'Reiniciar este evento desde cero'}</button></div></div>` : ''}
+      <button class="btn sm alt ${pui.confirm === 'reset' ? 'danger' : ''}" data-a="reset">${pui.confirm === 'reset' ? 'Tocá de nuevo para borrar todo' : 'Reiniciar este evento desde cero'}</button></div></details>
     ${firma()}
   </div></div>`;
 }
@@ -367,7 +389,7 @@ function sorteoBox(ev, E, st) {
     <div class="reelw"><div id="reel" class="reel">${s.giro ? '' : '¿Quién será?'}</div><p class="frase2">${esc(T.frase)}</p></div>
     <div class="row" style="justify-content:center;margin:12px 0 16px"><button class="btn" data-a="sortear" ${spin || !pool.length || act.length >= T.cupos ? 'disabled' : ''}>${act.length >= T.cupos ? 'Cupos completos' : !pool.length ? 'No queda nadie en el bolillero' : 'Sortear'}</button></div>
     <div class="slots">${Array.from({ length: T.cupos }, (_, i) => slot(i)).join('')}</div>
-    <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">Las ${si} pibas que se sumaron (y de qué va su proyecto)</summary>
+    <details style="margin-top:14px" data-k="sorteoLista" ${pui.open.sorteoLista ? 'open' : ''}><summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">Las ${si} pibas que se sumaron (y de qué va su proyecto)</summary>
       <ul style="margin:6px 0 0;padding-left:20px">${enSorteo(st).map(p => `<li><b>${esc(p.apodo)}</b> · ${esc(p.nombre)} ${esc(p.apellido)}${p.proyecto ? ' · ' + esc(p.proyecto) : ''}${p.escenarioLinea ? ` — <em>${esc(p.escenarioLinea)}</em>` : ''}</li>`).join('') || '<li>Todavía nadie.</li>'}</ul></details>
     <div class="row" style="margin-top:12px"><button class="lnk ${pui.confirm === 'resetS' ? 'danger' : ''}" data-a="resetSorteo">${pui.confirm === 'resetS' ? 'Tocá de nuevo: se borran los cupos' : 'Reiniciar sorteo'}</button></div></div>`;
 }
@@ -466,6 +488,24 @@ function csv(ev) {
   return [head, ...rows].map(r => r.map(c => '"' + String(c == null ? '' : c).replace(/"/g, '""') + '"').join(',')).join('\n');
 }
 
+// CSV exportado de Luma: detecta columnas de nombre, apellido y mail
+function parseLuma(txt) {
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < txt.length; i++) { const c = txt[i];
+    if (q) { if (c === '"') { if (txt[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+    else if (c === '"') q = true; else if (c === ',' || c === ';') { row.push(cur); cur = ''; } else if (c === '\n' || c === '\r') { if (c === '\r' && txt[i + 1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; } else cur += c; }
+  if (cur || row.length) { row.push(cur); rows.push(row); }
+  if (rows.length < 2) return [];
+  const h = rows[0].map(x => A.norm(x).replace(/[^a-z_ ]/g, ''));
+  const idx = re => h.findIndex(x => re.test(x));
+  const iN = idx(/^(first_?name|nombre)$/), iA = idx(/^(last_?name|apellido)$/), iF = idx(/^(name|nombre completo|full_?name)$/), iM = idx(/mail/);
+  return rows.slice(1).map(r => {
+    let nombre = iN >= 0 ? r[iN] : '', apellido = iA >= 0 ? r[iA] : '';
+    if (!nombre && iF >= 0) { const parts = (r[iF] || '').trim().split(/\s+/); nombre = parts.shift() || ''; apellido = apellido || parts.join(' '); }
+    return { nombre: (nombre || '').trim(), apellido: (apellido || '').trim(), mail: (iM >= 0 ? r[iM] || '' : '').trim() };
+  }).filter(p => p.nombre || p.mail);
+}
+
 /* ============================================================
    PANTALLA GRANDE
    ============================================================ */
@@ -481,7 +521,7 @@ function big(ev) {
       <div class="bteams">${eqs.map((e, i) => `<div class="bteam" style="animation-delay:${i * .06}s"><b>Equipo ${e.n}</b><div>${e.miembros.map(id => S.persona(ev, id)).filter(Boolean).map(m => esc(m.apodo)).join(' · ')}</div></div>`).join('')}</div></main>`;
   }
   const listas = P.filter(p => p.completo).length;
-  const url = location.href.split('#')[0] + '#' + ev;
+  const url = urlDe(ev, 'phone');
   return `<main class="big" data-ev="${ev}">${blobs(ev)}<div class="tt">${esc(E.nombre)}</div>
     <div class="gridq"><div class="qr"><div id="qr"></div><small>${S.modo === 'demo' ? 'QR de prueba · ' : ''}${esc(url)}</small></div>
     <div><p style="font-size:clamp(22px,2.4vw,38px);font-weight:600;margin:0">Escaneá, respondé tu carta y te armamos equipo.</p>
@@ -504,7 +544,7 @@ function sorteoBig(ev, E, st) {
 function afterBig(ev) {
   runReel(ev, true);
   const el = document.getElementById('qr');
-  if (el) { if (window.QRCode) new QRCode(el, { text: location.href.split('#')[0] + '#' + ev, width: 360, height: 360, colorDark: '#26170F', colorLight: '#F9EAE1', correctLevel: QRCode.CorrectLevel.M }); else el.textContent = 'QR no disponible'; }
+  if (el) { if (window.QRCode) new QRCode(el, { text: urlDe(ev, 'phone'), width: 360, height: 360, colorDark: '#26170F', colorLight: '#F9EAE1', correctLevel: QRCode.CorrectLevel.M }); else el.textContent = 'QR no disponible'; }
   const st = S.get(ev);
   if (!bigTimer && st.estado === 'revelado' && st.equipos.length > 8) bigTimer = setInterval(() => { bigPage++; render(); }, 9000);
 }
@@ -513,12 +553,12 @@ function afterBig(ev) {
    INICIO DE LA DEMO
    ============================================================ */
 function hub() {
+  const L = (e, v) => REAL ? './' + e + '/' + (v === 'phone' ? '' : v + '/') : '#' + (v === 'phone' ? e : v + '-' + e);
   return `<main class="hub"><div class="in"><span class="logo" style="font-size:34px">fardo</span>
   <h1 style="margin-top:14px">Match · Punta Tech</h1>
-  <p style="font-size:19px;max-width:620px">Demo para recorrer con Cami. Los datos son ficticios y viven solo en este navegador. Abrí el celular en una pestaña y el panel en otra: se sincronizan solos.</p>
-  <div class="hubg">${EVS.map(e => { const E = C.eventos[e], st = S.get(e); return `<div class="hubc"><h2 style="font-size:30px">${esc(E.nombre)}</h2><p style="margin:6px 0 0;color:var(--mut)">${esc(E.sub)} · ${st.personas.length} personas · ${st.estado}</p>
-    <div class="row"><a class="btn sm" href="#${e}">Celular</a><a class="btn sm alt" href="#panel-${e}">Panel</a><a class="btn sm alt" href="#pantalla-${e}">Pantalla grande</a></div></div>`; }).join('')}</div>
-  <p style="margin-top:22px;font-size:15px;opacity:.9">Recorrido sugerido: 1) Panel → "Sumar 8 personas ficticias" un par de veces. 2) Celular → entrá vos y completá tu carta. 3) Panel → "Cerrar ingreso y armar" → mirá la vista previa → "Revelar". 4) Volvé al celular.</p>
+  <p style="font-size:19px;max-width:620px">${REAL ? 'Cada evento tiene su propio link para el público, su panel y su pantalla grande. Comparten la misma base.' : 'Demo para recorrer con Cami. Los datos son ficticios y viven solo en este navegador. Abrí el celular en una pestaña y el panel en otra: se sincronizan solos.'}</p>
+  <div class="hubg">${EVS.map(e => { const E = C.eventos[e]; return `<div class="hubc" data-ev="${e}"><h2 style="font-size:30px">${esc(E.nombre)}</h2><p style="margin:6px 0 0;color:var(--mut)">${esc(E.sub)}</p>
+    <div class="row"><a class="btn sm" href="${L(e, 'phone')}">Celular (público)</a><a class="btn sm alt" href="${L(e, 'panel')}">Panel</a><a class="btn sm alt" href="${L(e, 'pantalla')}">Pantalla grande</a></div></div>`; }).join('')}</div>
   ${firma()}</div></main>`;
 }
 
@@ -529,7 +569,7 @@ const R = () => route();
 const ACT = {
   go: b => { location.hash = b.dataset.h; },
   mute: () => { mute = !mute; ls.set('fm_mute', mute ? '1' : '0'); render(); },
-  noSoy: () => { tok.del(meKey(R().ev)); ui = fresh(); render(); scrollTo(0, 0); },
+  noSoy: () => { S.salir(R().ev); ui = fresh(); render(); scrollTo(0, 0); },
   votar: b => { const ev = R().ev, p = me(ev); p.voto = b.dataset.v; sTap(4); ui.cambiarVoto = false; S.guardar(ev, p); scrollTo(0, 0); },
   reVoto: () => { ui.cambiarVoto = true; render(); scrollTo(0, 0); },
   resp: b => {
@@ -545,9 +585,10 @@ const ACT = {
   otraQ: () => { ui.hieloOff++; sTap(ui.hieloOff % 8); render(); },
   todas: () => { ui.todas = !ui.todas; render(); },
   escena: b => { const ev = R().ev, p = me(ev); p.escenario = b.dataset.v; if (b.dataset.v === 'si') sTap(6); S.guardar(ev, p); },
-  voy: () => { const ev = R().ev, p = me(ev), st = S.get(ev), s = sor(st), x = s.slots.find(x => x.id === p.id); if (x) { x.estado = 'confirmada'; ss.set('fm_toco_' + x.ts, 'visto'); S.setSorteo(ev, s); sDone(); } },
-  paso: () => { const ev = R().ev, p = me(ev), st = S.get(ev), s = sor(st), x = s.slots.find(x => x.id === p.id); if (x) { x.estado = 'paso'; ss.set('fm_toco_' + x.ts, 'visto'); S.setSorteo(ev, s); } },
+  voy: () => { const ev = R().ev, p = me(ev), s = sor(S.get(ev)), x = s.slots.find(x => x.id === p.id); if (x) { ss.set('fm_toco_' + x.ts, 'visto'); S.sorteoYo(ev, 'confirmada'); sDone(); } },
+  paso: () => { const ev = R().ev, p = me(ev), s = sor(S.get(ev)), x = s.slots.find(x => x.id === p.id); if (x) { ss.set('fm_toco_' + x.ts, 'visto'); S.sorteoYo(ev, 'paso'); } },
   // panel
+  salirAdmin: () => { S.salirAdmin(R().ev); render(); },
   sortear: () => { const ev = R().ev, st = S.get(ev), s = sor(st), pool = bolillero(st); if (!pool.length || girando(s) || activos(s).length >= C.eventos[ev].sorteo.cupos) return;
     const w = pool[Math.floor(Math.random() * pool.length)], ts = Date.now(); s.slots.push({ id: w.id, estado: 'sorteada', ts }); s.giro = { ts, id: w.id }; S.setSorteo(ev, s); },
   slotOk: b => { const ev = R().ev, s = sor(S.get(ev)), x = s.slots.find(x => x.id === b.dataset.id); if (x) { x.estado = 'confirmada'; S.setSorteo(ev, s); } },
@@ -582,6 +623,10 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', e => {
   const t = e.target, ev = R().ev;
+  if (t.dataset.c === 'luma' && t.files && t.files[0]) {
+    t.files[0].text().then(txt => { const lista = parseLuma(txt); if (!lista.length) { toast('No encontré nombres ni mails en ese archivo'); return; } S.cargarLuma(ev, lista).then(nn => toast('Listo: ' + nn + ' personas de Luma cargadas')); });
+    t.value = ''; return;
+  }
   if (t.dataset.c === 'enPantalla') { const s = sor(S.get(ev)); s.enPantalla = t.checked; S.setSorteo(ev, s); }
   if (t.dataset.c === 'linea') { const p = me(ev); p.escenarioLinea = t.value.trim(); S.guardar(ev, p); toast('Guardado: solo lo ve ' + C.eventos[ev].sorteo.con); }
   if (t.dataset.c === 'mover') { mover(ev, t.dataset.id, t.value === 'nuevo' ? 'nuevo' : t.value); }
@@ -592,12 +637,17 @@ document.addEventListener('change', e => {
   }
 });
 document.addEventListener('submit', e => {
+  if (e.target.id === 'fLock') {
+    e.preventDefault(); const ev = R().ev, c = document.getElementById('lCod').value, b = e.target.querySelector('button');
+    if (!c.trim()) return; b.disabled = true; b.textContent = 'Verificando…';
+    S.admin(ev, c).then(() => { pui.lockErr = ''; render(); }).catch(err => { pui.lockErr = /codigo/.test(err.message) ? 'Ese código no es el de este panel.' : 'No pudimos conectar con la base. Probá de nuevo.'; render(); });
+    return;
+  }
   if (e.target.id !== 'fAdd') return; e.preventDefault();
   const g = id => document.getElementById(id).value.trim(), ev = R().ev;
   if (!g('aNom') || !g('aApe')) { toast('Falta nombre o apellido'); return; }
-  const p = S.ingresar(ev, { nombre: g('aNom'), apellido: g('aApe'), apodo: g('aApo'), proyecto: g('aPro') });
-  if (p.origen === 'app') { p.origen = 'panel'; S.guardar(ev, p); }
-  e.target.reset(); toast('Sumada: ' + p.apodo);
+  const nom = g('aNom'), apo = g('aApo') || nom; S.agregar(ev, { nombre: nom, apellido: g('aApe'), apodo: apo, proyecto: g('aPro') }).then(() => toast('Sumada: ' + apo));
+  e.target.reset();
 });
 
 render();
