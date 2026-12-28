@@ -523,7 +523,7 @@ function big(ev) {
   const listas = P.filter(p => p.completo).length;
   const url = urlDe(ev, 'phone');
   return `<main class="big" data-ev="${ev}">${blobs(ev)}<div class="tt">${esc(E.nombre)}</div>
-    <div class="gridq"><div class="qr"><div id="qr"></div><small>${S.modo === 'demo' ? 'QR de prueba · ' : ''}${esc(url)}</small></div>
+    <div class="gridq"><div class="qr"><div id="qr"></div></div>
     <div><p style="font-size:clamp(22px,2.4vw,38px);font-weight:600;margin:0">Escaneá, respondé tu carta y te armamos equipo.</p>
       <div class="giant">${listas}<span style="font-size:.35em;letter-spacing:-.02em"> / ${P.length}</span></div>
       <p style="font-size:clamp(18px,1.8vw,28px);margin:.4vw 0 2vw">cartas listas de las personas que ya entraron</p>

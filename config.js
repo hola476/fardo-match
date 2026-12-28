@@ -5,7 +5,7 @@
    ============================================================ */
 window.MATCH_CONFIG = {
   // ---- Conexión. Vacío = MODO DEMO (datos ficticios en este navegador).
-  supabase: { url: '', anonKey: '' },
+  supabase: { url: "https://jcmisdybbuolwvgppxxw.supabase.co", anonKey: "sb_publishable_X6r3XjMWfev_qL0RFmFXKQ_J79dnnjJ" },
 
   // ---- Firma M² (completar los links antes de publicar)
   firma: {
@@ -113,9 +113,9 @@ window.MATCH_CONFIG = {
         con: 'Malena',                 // quién conduce (editable)
         cupos: 3,
         titulo: '¿Te subís al escenario?',
-        texto: 'Vamos a sortear 3 pibas para que cuenten su proyecto o su idea durante 5 minutos con Malena.',
+        texto: 'Vamos a sortear 3 pibas para sumarse al panel con Male Martin, Victoria Suárez Araújo y Poli Bertone.',
         tranqui: 'Es opcional: si no te sumás, está todo re bien.',
-        lineaLabel: 'En una línea, ¿de qué va tu proyecto?',
+        lineaLabel: 'Nombre de tu proyecto y, en una línea, de qué va',
         frase: 'La que toca, toca. ¡La suerte es loca!'
       },
       textos: {
