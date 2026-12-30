@@ -19,7 +19,7 @@ window.MATCH_CONFIG = {
     ]
   },
 
-  tamanoEquipo: 4,          // nunca más de esto por equipo
+  tamanoEquipo: 4,          // nunca más de esto por equipo (cada evento puede tener el suyo: Los Juegos usa 5)
   operan: 'Cami o Eli',      // a quién buscar si algo falla
 
   eventos: {
@@ -156,6 +156,7 @@ window.MATCH_CONFIG = {
     juegos: {
       id: 'juegos',
       nombre: 'Los Juegos',
+      tamanoEquipo: 5,        // equipos de hasta 5 personas
       sub: 'Punta Tech · sáb 9/1 · 15 a 17 h',
       tema: 'juegos',
       bienvenida: 'Te damos la bienvenida a Los Juegos.',
@@ -176,7 +177,7 @@ window.MATCH_CONFIG = {
         links: [{ t: 'Inscribirme en Luma', url: 'https://luma.com/66r1szge' }]
       },
       dial: {
-        intro: 'Hoy armamos equipos de 4 personas para jugar. Primero se vota cómo armarlos; después respondés unas preguntas cortitas y te barajamos con gente que haga match.',
+        intro: 'Hoy armamos equipos de 5 personas para jugar. Primero se vota cómo armarlos; después respondés unas preguntas cortitas y te barajamos con gente que haga match.',
         texto: 'Hoy querés jugar con gente…',
         a: { id: 'parecida', t: 'parecida a vos', ico: 'gente' },
         b: { id: 'distinta', t: 'bien distinta a vos', ico: 'pelota' },

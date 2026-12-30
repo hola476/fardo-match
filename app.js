@@ -168,6 +168,7 @@ const fresh = () => ({ screen: '', qi: null, editando: false, cambiarVoto: false
 let ui = fresh();
 const meKey = ev => 'fm_tok_' + ev;
 const me = ev => S.yo(ev);
+const tam = ev => C.eventos[ev].tamanoEquipo || C.tamanoEquipo;
 
 function phone(ev) {
   const E = C.eventos[ev], st = S.get(ev), p = me(ev);
@@ -354,7 +355,7 @@ function panel(ev) {
   const E = C.eventos[ev], st = S.get(ev), P = st.personas, d = A.dialInfo(P);
   const listas = P.filter(p => p.completo).length, eleg = P.filter(elegible).length;
   const estadoChip = { abierto: '<span class="chip gr">● Ingreso abierto</span>', cerrado: '<span class="chip or">● Equipos armados · sin revelar</span>', revelado: '<span class="chip pu">● Revelado</span>' }[st.estado];
-  const max = C.tamanoEquipo;
+  const max = tam(ev);
   const sizes = A.tamanos(eleg, max);
   return `<div class="panel" data-ev="${ev}"><header class="ph"><div class="in"><div><span class="phk">Panel de control</span><h1>${esc(E.nombre)}</h1></div>
     ${SITIO ? '' : `<div class="tabs" role="tablist">${EVS.map(e => `<button role="tab" class="${e === ev ? 'on' : ''}" data-a="go" data-h="panel-${e}">${esc(C.eventos[e].nombre)}</button>`).join('')}</div>`}
@@ -368,7 +369,7 @@ function panel(ev) {
       <div class="kpi"><b>${listas}</b><span>cartas listas</span></div>
       <div class="kpi"><b>${eleg}</b><span>entran al armado</span></div>
       <div class="kpi"><b>${P.filter(p => p.origen === 'app' || p.origen === 'panel').length}</b><span>no estaban en Luma</span></div>
-      <div class="kpi"><b>${sizes.length}</b><span>equipos (${sizes.filter(s => s === max).length} de ${max}${sizes.some(s => s < max) ? ', ' + sizes.filter(s => s < max).length + ' de ' + (max - 1) : ''})</span></div>
+      <div class="kpi"><b>${sizes.length}</b><span>equipos (${[...new Set(sizes.length ? sizes : [max])].map(z => sizes.filter(s => s === z).length + ' de ' + z).join(', ')})</span></div>
     </div>
     <div class="box"><h2>El dial</h2>
       <div class="dlab"><span class="di">${I(E.dial.a.ico)} ${esc(E.dial.a.t)} · ${d.pctParecida} % (${d.parecida})</span><span class="di">(${d.distinta}) ${d.pctDistinta} % · ${esc(E.dial.b.t)} ${I(E.dial.b.ico)}</span></div>
@@ -428,7 +429,7 @@ function equiposBox(ev, E, st) {
   ${sinEq.length ? `<p style="color:#b00020;font-weight:600">Sin equipo: ${sinEq.map(p => esc(p.apodo)).join(', ')}. Asignalas desde la tabla de personas.</p>` : ''}
   <div class="teams">${st.equipos.map(e => {
     const mem = e.miembros.map(id => S.persona(ev, id)).filter(Boolean);
-    const av = A.avisos(ev, mem, C.tamanoEquipo);
+    const av = A.avisos(ev, mem, tam(ev));
     return `<div class="team"><h3>Equipo ${e.n} <span class="chip">${mem.length}</span></h3>
       ${mem.map(m => `<div class="tm"><span class="nm">${esc(m.apodo)}<small>${esc(m.nombre)} ${esc(m.apellido)}${m.proyecto ? ' · ' + esc(m.proyecto) : ''}</small></span>
         <select aria-label="Mover a ${esc(m.apodo)}" data-c="mover" data-id="${m.id}">${opts(e.n)}</select></div>`).join('') || '<p style="color:var(--mut)">Vacío</p>'}
@@ -471,7 +472,7 @@ function teamFeedback(ev, eq) {
 function hielos(ev, k) { const n = C.eventos[ev].rompehielos.length, idx = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; } return Array.from({ length: k }, (_, i) => idx[i % n]); }
 function armar(ev) {
   const st = S.get(ev), eleg = st.personas.filter(elegible);
-  const r = A.armar(ev, eleg, { max: C.tamanoEquipo });
+  const r = A.armar(ev, eleg, { max: tam(ev) });
   const hs = hielos(ev, r.equipos.length);
   const equipos = r.equipos.map((e, i) => { const eq = { n: e.n, miembros: e.miembros, hielo: hs[i] }; return eq; });
   S.setEquipos(ev, equipos, null);
@@ -491,7 +492,7 @@ function mover(ev, id, dest) {
   const st = S.get(ev); let eqs = st.equipos.map(e => Object.assign({}, e, { miembros: e.miembros.filter(m => m !== id) }));
   const antes = st.equipos.find(e => e.miembros.includes(id));
   if (dest === 'nuevo') { const n = eqs.length + 1; eqs.push({ n, miembros: [id], hielo: hielos(ev, 1)[0] }); dest = n; }
-  else { dest = +dest; const t = eqs.find(e => e.n === dest); if (t) { if (t.miembros.length >= C.tamanoEquipo) { toast('El Equipo ' + dest + ' ya tiene ' + C.tamanoEquipo + ': mové a alguien primero'); render(); return; } t.miembros.push(id); } }
+  else { dest = +dest; const t = eqs.find(e => e.n === dest); if (t) { if (t.miembros.length >= tam(ev)) { toast('El Equipo ' + dest + ' ya tiene ' + tam(ev) + ': mové a alguien primero'); render(); return; } t.miembros.push(id); } }
   const tocados = [dest, antes && antes.n];
   eqs.filter(e => tocados.includes(e.n)).forEach(e => teamFeedback(ev, e));
   eqs = renumerar(ev, eqs);
