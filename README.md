@@ -19,7 +19,7 @@ Mientras `config.js` no tenga los datos de Supabase, la app funciona en **modo d
 
 ## Archivos
 
-- `config.js`: textos, preguntas, rompehielos, sorteo, firma y conexión. **Lo único que hay que tocar para cambiar contenido.**
+- `config.js`: textos, preguntas, rompehielos, sorteo, tamaño de los equipos (Pibas de a 4, Los Juegos de a 5), sponsor, panel, charla, premios, firma y conexión. **Lo único que hay que tocar para cambiar contenido.**
 - `algo.js`: armado de equipos y feedback grupal.
 - `store.js`: datos (demo ahora, Supabase después).
 - `icons.js`: íconos de verano en 3D.
@@ -31,3 +31,6 @@ Mientras `config.js` no tenga los datos de Supabase, la app funciona en **modo d
 2. **Add New → Project → Import Git Repository** y elegir `fardo-match`.
 3. Framework: **Other**. No hace falta configurar nada más. **Deploy**.
 4. Cada cambio que se suba a este repositorio se publica solo.
+
+## Pantalla grande
+Para que el sorteo suene, tocar **Activar sonido** una vez al abrir la pantalla.
