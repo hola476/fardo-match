@@ -1,0 +1,13 @@
+/* Sponsor, panel, charla, premios y botón de sonido */
+.spon{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;font-size:13px;font-weight:600;margin:18px 0 0}
+.spon a{display:inline-flex;min-height:36px;align-items:center;color:inherit}.spon img{height:19px;width:auto;display:block}
+.info{margin:14px 0 0}.info h3{font-size:23px;margin:0 0 10px}.info .tag{margin-bottom:10px}.info p{margin:0 0 10px}
+.pan,.pre{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.pan a{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:52px;padding:8px 14px;border-radius:16px;background:#fff;color:inherit;text-decoration:none}
+.pan b{display:block;line-height:1.2}.pan small{display:block;color:var(--mut)}.pan i{font-style:normal;font-size:13px;font-weight:700;white-space:nowrap;opacity:.75}
+.pre li{background:#fff;border-radius:14px;padding:11px 14px;font-weight:600}
+.lks{display:flex;flex-wrap:wrap;gap:8px}.lks a{display:inline-flex;align-items:center;min-height:42px;padding:0 14px;border-radius:999px;background:var(--ink);color:var(--cr);font-weight:700;font-size:14px;text-decoration:none}
+.bigtop{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:1.6vw;min-height:44px}
+.bigtop:not(:has(.spon)){justify-content:flex-end}
+.bigtop .spon{margin:0;font-size:clamp(16px,1.4vw,24px)}.bigtop .spon img{height:clamp(24px,2.4vw,44px)}
+.bslots.uno{max-width:900px;width:100%;margin:0 auto;text-align:center}

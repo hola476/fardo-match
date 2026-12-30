@@ -22,8 +22,10 @@ const COLS = ['#FE6701', '#5B4091', '#3EBE57', '#56C1CC', '#FF8DE1', '#26170F'];
 
 /* ---------------- sonido sintetizado ---------------- */
 let actx = null, mute = ls.get('fm_mute') === '1';
+let sonidoOn = false;   // la pantalla grande no puede sonar hasta que alguien toca "Activar sonido" (regla del navegador)
+const enBig = () => !!document.querySelector('main.big');
 function tone(f, d = .12, type = 'sine', v = .07, t0 = 0) {
-  if (mute) return;
+  if (mute || (enBig() && !sonidoOn)) return;
   try {
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
     const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + t0;
@@ -34,7 +36,8 @@ function tone(f, d = .12, type = 'sine', v = .07, t0 = 0) {
 const sTap = i => tone(392 * Math.pow(2, i / 12), .14, 'triangle');
 const sDone = () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .25, 'triangle', .07, i * .09));
 const sBeep = () => tone(660, .18, 'square', .05);
-const sFan = () => [523, 659, 784, 659, 784, 1047].forEach((f, i) => tone(f, .3, 'sawtooth', .04, i * .12));
+const sFan = () => { const v = enBig() ? .12 : .04; [523, 659, 784, 659, 784, 1047].forEach((f, i) => tone(f, .3, 'sawtooth', v, i * .12)); if (enBig()) [523, 659, 784, 1047].forEach(f => tone(f, 1.4, 'triangle', .09, .75)); };
+const sRedoble = p => { tone(880 + 500 * p + Math.random() * 120, .05, 'square', .05); tone(95, .09, 'triangle', .22); };
 
 /* ---------------- confeti ---------------- */
 function confeti() {
@@ -67,6 +70,18 @@ const firma = () => {
   return `<div class="firma"><span class="fir">${esc(F.texto)} ${marca}</span>${F.links.filter(l => l.url && l !== li).map(l => ` · <a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.t)}</a>`).join('')}</div>`;
 };
 
+/* ---------------- sponsor, panel, charla, premios ---------------- */
+const ln = l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.t)} ↗</a>`;
+const sponsor = E => { const s = E.sponsor; if (!s) return ''; const x = s.logo ? `<img src="${esc(s.logo)}" alt="${esc(s.nombre)}">` : `<b>${esc(s.nombre)}</b>`;
+  return `<div class="spon"><span>${esc(s.texto)}</span>${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${x}</a>` : x}</div>`; };
+const charlaCard = c => c ? `<section class="card info"><span class="tag">${esc(c.antetitulo)}</span><h3>${esc(c.titulo)}</h3>${c.quien ? `<p><b>${esc(c.quien)}</b></p>` : ''}<p>${esc(c.texto)}</p><div class="lks">${c.links.map(ln).join('')}</div></section>` : '';
+const infoCards = E => {
+  const P = E.panelInfo, Z = E.premios, lista = Z ? Z.lista.filter(x => !x.confirmar) : [];
+  return (P ? `<section class="card info"><h3>${esc(P.titulo)}</h3><ul class="pan">${P.personas.map(x => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener" aria-label="${esc(x.n)} en LinkedIn"><span><b>${esc(x.n)}</b>${x.rol ? `<small>${esc(x.rol)}</small>` : ''}</span><i>LinkedIn ↗</i></a></li>`).join('')}</ul></section>` : '')
+    + (lista.length ? `<section class="card info"><h3>${esc(Z.titulo)}</h3><ul class="pre">${lista.map(x => `<li>${esc(x.t)}</li>`).join('')}</ul></section>` : '')
+    + charlaCard(E.charla) + charlaCard(E.despues);
+};
+
 /* ---------------- sorteo en vivo ---------------- */
 const SPIN = 4200;
 const sor = st => st.sorteo || { slots: [], giro: null, enPantalla: false };
@@ -95,8 +110,8 @@ function runReel(ev, conSonido) {
   (function step() {
     const left = end - Date.now(); if (left <= 0) return fin();
     el.textContent = names[Math.floor(Math.random() * names.length)];
-    if (conSonido) tone(880 + Math.random() * 200, .04, 'square', .025);
-    const prog = 1 - left / SPIN; reelTimer = setTimeout(step, 50 + 380 * prog * prog * prog);
+    const prog = 1 - left / SPIN; if (conSonido) sRedoble(prog);
+    reelTimer = setTimeout(step, 50 + 380 * prog * prog * prog);
   })();
 }
 
@@ -168,7 +183,7 @@ function phone(ev) {
     <div class="top"><span class="logo">fardo</span><span class="evn">${esc(E.nombre)}<br>${esc(E.sub)}</span><span class="sp"></span>
     <button class="ico-btn" data-a="mute" aria-label="${mute ? 'Activar sonido' : 'Silenciar'}">${mute ? '🔇' : '🔊'}</button></div>
     ${body}
-    <div style="margin-top:auto;text-align:center;padding-top:16px">${p ? `<button class="lnk" data-a="noSoy">No soy ${esc(p.apodo)} · empezar de cero</button>` : ''}${firma()}</div>
+    <div style="margin-top:auto;text-align:center;padding-top:16px">${p ? `<button class="lnk" data-a="noSoy">No soy ${esc(p.apodo)} · empezar de cero</button>` : ''}${sponsor(E)}${firma()}</div>
   </div></main>`;
 }
 
@@ -242,7 +257,7 @@ function lista(ev, E, st, p) {
     <div style="max-width:340px;margin:14px auto 0;text-align:left"><div class="dlab"><span class="di">${I(E.dial.a.ico)} ${d.pctParecida} %</span><span class="di">${d.pctDistinta} % ${I(E.dial.b.ico)}</span></div>
     <div class="dialbar"><b style="width:${d.pctParecida}%"></b></div><div class="dlab" style="opacity:.85;font-weight:500"><span>${esc(E.dial.a.t)}</span><span style="text-align:right">${esc(E.dial.b.t)}</span></div></div>
     <p style="font-size:14px;opacity:.85;margin-top:14px">Podés cambiar tu voto hasta que cierren. <button class="lnk" data-a="reVoto">Cambiar voto</button></p>
-  </div>`;
+  </div>${infoCards(E)}`;
 }
 
 function reveal(ev, E, st, p) {
@@ -257,7 +272,7 @@ function reveal(ev, E, st, p) {
     <p class="q">${esc(q)}${sub ? `<small>${esc(sub)}</small>` : ''}</p>
     <div class="acc"><button class="btn sm" data-a="otraQ">Otra pregunta 🎲</button><button class="btn sm alt" style="color:var(--cr)" data-a="todas">${ui.todas ? 'Ocultar' : 'Ver todas'}</button></div>
     ${ui.todas ? `<ol>${H.map(h => `<li>${esc(h.split('|')[0])}</li>`).join('')}</ol>` : ''}
-  </div>${sorteoCard(ev, E, st, p)}`;
+  </div>${sorteoCard(ev, E, st, p)}${infoCards(E)}`;
 }
 
 function afterPhone(r) {
@@ -293,12 +308,12 @@ function sorteoCard(ev, E, st, p) {
   const T = E.sorteo; if (!T || !T.activo) return '';
   const s = sor(st), mine = s.slots.find(x => x.id === p.id), libres = activos(s).length < T.cupos;
   const head = (t, b) => `<section class="escena"><span class="eico">${I('megafono')}</span><h2>${t}</h2>${b}</section>`;
-  if (mine && mine.estado === 'confirmada') return head('¡Te toca el escenario!', `<p>Sos una de las ${T.cupos} pibas que van a contar su proyecto con ${esc(T.con)}. ¡Éxitos!</p>`);
-  if (mine && mine.estado === 'sorteada' && !girando(s)) return head('¡Te tocó!', `<p>Acercate a ${esc(T.con)}: en un ratito contás tu proyecto.</p><div class="row" style="margin-top:12px"><button class="btn" data-a="voy">¡Voy!</button><button class="btn alt" data-a="paso">Hoy paso</button></div>`);
+  if (mine && mine.estado === 'confirmada') return head('¡Te toca el escenario!', `<p>${T.cupos === 1 ? 'Sos la piba que se suma al panel' : `Sos una de las ${T.cupos} pibas que se suman al panel`}. Ahí ${esc(T.queHace)}. ¡Éxitos!</p>`);
+  if (mine && mine.estado === 'sorteada' && !girando(s)) return head('¡Te tocó!', `<p>Acercate a ${esc(T.con)}: en un ratito ${esc(T.queHace)}.</p><div class="row" style="margin-top:12px"><button class="btn" data-a="voy">¡Voy!</button><button class="btn alt" data-a="paso">Hoy paso</button></div>`);
   if (mine && mine.estado === 'paso') return head('Pasaste esta vez', `<p>Todo bien. ¡Gracias por haberte sumado!</p>`);
-  if (!libres && !girando(s)) return p.escenario === 'si' ? head('Ya salieron las ' + T.cupos + ' pibas', `<p>Esta vez no te tocó. ¡Gracias por animarte!</p>`) : '';
+  if (!libres && !girando(s)) return p.escenario === 'si' ? head(T.cupos === 1 ? 'Ya salió la piba sorteada' : 'Ya salieron las ' + T.cupos + ' pibas', `<p>Esta vez no te tocó. ¡Gracias por animarte!</p>`) : '';
   if (p.escenario === 'si') return head('Estás en el sorteo', `<p>${esc(T.texto)}</p><p>Si te toca, te avisamos acá mismo.</p>
-    <label for="eLin">${esc(T.lineaLabel)}</label><input id="eLin" maxlength="120" value="${esc(p.escenarioLinea || '')}" data-c="linea" placeholder="Ej.: Brisa, una app para…">
+    <label for="eLin">${esc(T.lineaLabel)}</label><input id="eLin" maxlength="120" value="${esc(p.escenarioLinea || '')}" data-c="linea" placeholder="${esc(T.lineaEj)}">
     <button class="lnk" style="margin-top:6px" data-a="escena" data-v="no">Bajarme del sorteo</button>`);
   if (p.escenario === 'no') return `<p class="escena-no">Elegiste no sumarte al sorteo del escenario. <button class="lnk" data-a="escena" data-v="si">Sumarme</button></p>`;
   return head(esc(T.titulo), `<p>${esc(T.texto)}</p><p class="tranqui">${esc(T.tranqui)}</p>
@@ -313,7 +328,7 @@ function avisoTeToco(ev, E, st, p) {
     <p class="qn" style="opacity:.8">Sorteo en vivo</p>
     <h1 id="tocoT">¡Te tocó, ${esc(p.apodo)}!</h1>
     <p class="frase">${esc(E.sorteo.frase)}</p>
-    <p>Acercate a ${esc(E.sorteo.con)}: en un ratito contás tu proyecto durante 5 minutos.</p>
+    <p>Acercate a ${esc(E.sorteo.con)}: en un ratito ${esc(E.sorteo.queHace)} durante 5 minutos.</p>
     <button class="btn" style="width:100%;background:var(--or)" data-a="voy">¡Voy!</button>
     <button class="lnk" style="color:var(--cr);margin-top:8px" data-a="paso">Hoy paso</button></div></div>`;
 }
@@ -389,11 +404,11 @@ function sorteoBox(ev, E, st) {
     <label class="sw"><input type="checkbox" data-c="enPantalla" ${s.enPantalla ? 'checked' : ''}> Mostrar en la pantalla grande</label></div>
     <div class="row" style="margin-bottom:12px"><span class="chip pk">${si} en el sorteo</span><span class="chip">${no} dijeron que no</span><span class="chip">${nada} todavía no eligieron</span><span class="chip">${pool.length} quedan en el bolillero</span></div>
     <div class="reelw"><div id="reel" class="reel">${s.giro ? '' : '¿Quién será?'}</div><p class="frase2">${esc(T.frase)}</p></div>
-    <div class="row" style="justify-content:center;margin:12px 0 16px"><button class="btn" data-a="sortear" ${spin || !pool.length || act.length >= T.cupos ? 'disabled' : ''}>${act.length >= T.cupos ? 'Cupos completos' : !pool.length ? 'No queda nadie en el bolillero' : 'Sortear'}</button></div>
+    <div class="row" style="justify-content:center;margin:12px 0 16px"><button class="btn" data-a="sortear" ${spin || !pool.length || act.length >= T.cupos ? 'disabled' : ''}>${act.length >= T.cupos ? (T.cupos === 1 ? 'Ya hay piba sorteada' : 'Cupos completos') : !pool.length ? 'No queda nadie en el bolillero' : 'Sortear'}</button></div>
     <div class="slots">${Array.from({ length: T.cupos }, (_, i) => slot(i)).join('')}</div>
-    <details style="margin-top:14px" data-k="sorteoLista" ${pui.open.sorteoLista ? 'open' : ''}><summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">Las ${si} pibas que se sumaron (y de qué va su proyecto)</summary>
+    <details style="margin-top:14px" data-k="sorteoLista" ${pui.open.sorteoLista ? 'open' : ''}><summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">${si === 1 ? 'La piba que se sumó' : `Las ${si} pibas que se sumaron`} (y qué contó de su proyecto o carrera)</summary>
       <ul style="margin:6px 0 0;padding-left:20px">${enSorteo(st).map(p => `<li><b>${esc(p.apodo)}</b> · ${esc(p.nombre)} ${esc(p.apellido)}${p.proyecto ? ' · ' + esc(p.proyecto) : ''}${p.escenarioLinea ? ` — <em>${esc(p.escenarioLinea)}</em>` : ''}</li>`).join('') || '<li>Todavía nadie.</li>'}</ul></details>
-    <div class="row" style="margin-top:12px"><button class="lnk ${pui.confirm === 'resetS' ? 'danger' : ''}" data-a="resetSorteo">${pui.confirm === 'resetS' ? 'Tocá de nuevo: se borran los cupos' : 'Reiniciar sorteo'}</button></div></div>`;
+    <div class="row" style="margin-top:12px"><button class="lnk ${pui.confirm === 'resetS' ? 'danger' : ''}" data-a="resetSorteo">${pui.confirm === 'resetS' ? (T.cupos === 1 ? 'Tocá de nuevo: se borra el resultado' : 'Tocá de nuevo: se borran los cupos') : 'Reiniciar sorteo'}</button></div></div>`;
 }
 function acciones(ev, st, eleg) {
   let b = '';
@@ -518,13 +533,13 @@ function big(ev) {
   if (st.estado === 'revelado' && st.equipos.length) {
     const per = 8, pages = Math.ceil(st.equipos.length / per); bigPage = bigPage % pages;
     const eqs = st.equipos.slice(bigPage * per, bigPage * per + per);
-    return `<main class="big" data-ev="${ev}">${blobs(ev)}<div class="tt">Los equipos</div>
+    return `<main class="big" data-ev="${ev}">${blobs(ev)}${bigTop(E)}<div class="tt">Los equipos</div>
       <p style="font-size:clamp(18px,1.8vw,28px);margin:.6vw 0 0;position:relative;z-index:1">Votaron ${d.pctParecida} % "${esc(E.dial.a.t)}" · ${d.pctDistinta} % "${esc(E.dial.b.t)}"${pages > 1 ? ` · página ${bigPage + 1} de ${pages}` : ''}</p>
       <div class="bteams">${eqs.map((e, i) => `<div class="bteam" style="animation-delay:${i * .06}s"><b>Equipo ${e.n}</b><div>${e.miembros.map(id => S.persona(ev, id)).filter(Boolean).map(m => esc(m.apodo)).join(' · ')}</div></div>`).join('')}</div></main>`;
   }
   const listas = P.filter(p => p.completo).length;
   const url = urlDe(ev, 'phone');
-  return `<main class="big" data-ev="${ev}">${blobs(ev)}<div class="tt">${esc(E.nombre)}</div>
+  return `<main class="big" data-ev="${ev}">${blobs(ev)}${bigTop(E)}<div class="tt">${esc(E.nombre)}</div>
     <div class="gridq"><div class="qr"><div id="qr"></div></div>
     <div><p style="font-size:clamp(22px,2.4vw,38px);font-weight:600;margin:0">Escaneá, respondé tu carta y te armamos equipo.</p>
       <div class="giant">${listas}<span style="font-size:.35em;letter-spacing:-.02em"> / ${P.length}</span></div>
@@ -534,13 +549,14 @@ function big(ev) {
       ${st.estado === 'cerrado' ? '<p style="font-size:clamp(22px,2.4vw,40px);font-weight:800;margin-top:2vw">Barajando equipos…</p>' : ''}
     </div></div>${firma()}</main>`;
 }
+const bigTop = E => `<div class="bigtop">${sponsor(E)}<button class="btn sm" data-a="sonido">${sonidoOn && !mute ? '🔊 Sonido activado' : '🔇 Activar sonido'}</button></div>`;
 function sorteoBig(ev, E, st) {
-  const T = E.sorteo, s = sor(st), act = activos(s), spin = girando(s);
-  return `<main class="big" data-ev="${ev}">${blobs(ev)}<div class="tt">Al escenario con ${esc(T.con)}</div>
-    <p style="font-size:clamp(20px,2vw,32px);margin:.6vw 0 0;position:relative;z-index:1">${enSorteo(st).length} pibas se sumaron al sorteo · ${T.cupos} cupos de 5 minutos</p>
+  const n = enSorteo(st).length, T = E.sorteo, s = sor(st), act = activos(s), spin = girando(s);
+  return `<main class="big" data-ev="${ev}">${blobs(ev)}${bigTop(E)}<div class="tt">¿Quién sube al escenario?</div>
+    <p style="font-size:clamp(20px,2vw,32px);margin:.6vw 0 0;position:relative;z-index:1">${n === 1 ? '1 piba se sumó' : n + ' pibas se sumaron'} al sorteo · ${T.cupos === 1 ? 'hay un solo lugar, de 5 minutos' : T.cupos + ' lugares de 5 minutos'}</p>
     <div class="reelw big2"><div id="reel" class="reel">${s.giro ? '' : '¿Quién será?'}</div><p class="frase2">${esc(T.frase)}</p></div>
-    <div class="bslots">${Array.from({ length: T.cupos }, (_, i) => { const x = act[i], p = x && S.persona(ev, x.id), oculto = spin && x && s.giro.id === x.id;
-      return `<div class="bslot ${x && !oculto ? 'on' : ''}"><span>${i + 1}</span><b>${x && !oculto ? esc(p.apodo) : '?'}</b>${x && !oculto && p.proyecto ? `<small>${esc(p.proyecto)}</small>` : ''}</div>`; }).join('')}</div>
+    <div class="bslots${T.cupos === 1 ? ' uno' : ''}" style="grid-template-columns:repeat(${Math.min(T.cupos, 4)},minmax(0,1fr))">${Array.from({ length: T.cupos }, (_, i) => { const x = act[i], p = x && S.persona(ev, x.id), oculto = spin && x && s.giro.id === x.id;
+      return `<div class="bslot ${x && !oculto ? 'on' : ''}"><span>${T.cupos === 1 ? 'Se suma al panel' : i + 1}</span><b>${x && !oculto ? esc(p.apodo) : '?'}</b>${x && !oculto && p.proyecto ? `<small>${esc(p.proyecto)}</small>` : ''}</div>`; }).join('')}</div>
     ${firma()}</main>`;
 }
 function afterBig(ev) {
@@ -571,6 +587,7 @@ const R = () => route();
 const ACT = {
   go: b => { location.hash = b.dataset.h; },
   mute: () => { mute = !mute; ls.set('fm_mute', mute ? '1' : '0'); render(); },
+  sonido: () => { if (sonidoOn && !mute) { mute = true; } else { mute = false; sonidoOn = true; try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) {} sDone(); } ls.set('fm_mute', mute ? '1' : '0'); render(); },
   noSoy: () => { S.salir(R().ev); ui = fresh(); render(); scrollTo(0, 0); },
   votar: b => { const ev = R().ev, p = me(ev); p.voto = b.dataset.v; sTap(4); ui.cambiarVoto = false; S.guardar(ev, p); scrollTo(0, 0); },
   reVoto: () => { ui.cambiarVoto = true; render(); scrollTo(0, 0); },

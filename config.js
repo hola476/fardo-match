@@ -31,7 +31,30 @@ window.MATCH_CONFIG = {
       tema: 'pibas',
       bienvenida: 'Te damos la bienvenida, piba.',
       bajada: 'Respondé un par de preguntas y te armamos equipo con pibas que valen la pena.',
-      proyectoLabel: '¿En qué proyecto o empresa estás? (opcional)',
+      proyectoLabel: '¿En qué proyecto estás o en qué momento de tu carrera? (opcional)',
+      // Sponsor principal: se ve en el celular y en la pantalla grande. Borrar el bloque para sacarlo.
+      sponsor: { texto: 'Sponsor principal', nombre: 'Rockcruit', logo: 'logo-rockcruit.png', url: 'https://www.rockcruit.com/' },
+      // Panel y charla: se muestran cuando la carta está lista y con el equipo revelado
+      panelInfo: {
+        titulo: 'El panel',
+        personas: [
+          { n: 'Male Martin', url: 'https://linkedin.com/in/malena-martin' },
+          { n: 'Victoria Suárez Araújo', url: 'https://www.linkedin.com/in/vickysuarezaraujo/' },
+          { n: 'Poli Bertone', url: 'https://www.linkedin.com/in/paula-poli-bertone-89a6a3119/' },
+          { n: 'Juli Wolf', rol: 'Modera · Rockcruit', url: 'https://www.linkedin.com/in/julietawolf/' }
+        ]
+      },
+      charla: {
+        antetitulo: 'Después del panel',
+        titulo: 'Cómo volverte irreemplazable en la era de la IA',
+        quien: 'Clara Pérez, speaker TEDx y cofundadora de Clarity AI.',
+        texto: 'De 15 a 20 minutos, con ejemplos para usar esa misma semana y espacio para preguntas.',
+        links: [
+          { t: 'Su charla TEDx', url: 'https://youtu.be/Z7qYzo46IjQ' },
+          { t: 'Conocé a Clara', url: 'https://speaker.highticketclarity.com' },
+          { t: 'Instagram', url: 'https://www.instagram.com/soyclaraperez.ia/' }
+        ]
+      },
       dial: {
         intro: 'Hoy armamos equipos de 4 pibas para conocerse en serio. Primero se vota cómo armarlos; después respondés unas preguntas cortitas y te juntamos con pibas que hagan match.',
         texto: 'Hoy querés conocer pibas…',
@@ -110,12 +133,14 @@ window.MATCH_CONFIG = {
       // Sorteo en vivo: opcional, no participa del armado de equipos
       sorteo: {
         activo: true,
-        con: 'Malena',                 // quién conduce (editable)
-        cupos: 3,
+        con: 'Juli',                   // a quién se acerca la que sale sorteada (editable)
+        cupos: 1,                      // cuántas pibas suben: los textos se ajustan solos
         titulo: '¿Te subís al escenario?',
-        texto: 'Vamos a sortear 3 pibas para sumarse al panel con Male Martin, Victoria Suárez Araújo y Poli Bertone.',
+        texto: 'Vamos a sortear un lugar para sumarse al panel con Male Martin, Victoria Suárez Araújo y Poli Bertone. Modera Juli Wolf.',
+        queHace: 'contás tu proyecto o tu momento profesional',
         tranqui: 'Es opcional: si no te sumás, está todo re bien.',
-        lineaLabel: 'Nombre de tu proyecto y, en una línea, de qué va',
+        lineaLabel: 'En una línea: tu proyecto o en qué momento de tu carrera estás',
+        lineaEj: 'Ej.: Paso de RRHH a producto',
         frase: 'La que toca, toca. ¡La suerte es loca!'
       },
       textos: {
@@ -136,6 +161,20 @@ window.MATCH_CONFIG = {
       bienvenida: 'Te damos la bienvenida a Los Juegos.',
       bajada: 'Contestá unas preguntas y te barajamos con las personas justas para jugar.',
       proyectoLabel: '¿Dónde trabajás o qué proyecto tenés? (opcional)',
+      // Premios del bingo musical. Con confirmar:true no se muestra hasta que lo confirmen.
+      premios: {
+        titulo: 'Premios del bingo musical',
+        lista: [
+          { t: 'Tote bag de Fardo' }, { t: 'Gorra de Fardo' }, { t: 'Lona de Fardo' },
+          { t: 'Un juego', confirmar: true }   // A CONFIRMAR: qué juego y si sale de la ludoteca de M²
+        ]
+      },
+      despues: {
+        antetitulo: 'Cuando terminamos · 17:30 h',
+        titulo: 'Pasito a Pasito x Fardo',
+        texto: 'Una caminata de 20 minutos por la playa, saliendo de Fardo House. Bajate antes la app de Pasito.',
+        links: [{ t: 'Inscribirme en Luma', url: 'https://luma.com/66r1szge' }]
+      },
       dial: {
         intro: 'Hoy armamos equipos de 4 personas para jugar. Primero se vota cómo armarlos; después respondés unas preguntas cortitas y te barajamos con gente que haga match.',
         texto: 'Hoy querés jugar con gente…',
